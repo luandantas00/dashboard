@@ -1450,7 +1450,7 @@ function renderSections(){
     const k=sec.dataset.k,it=IND[k],tbl=sec.querySelector('table.grid');
     tbl.innerHTML=tabela(it.t,[k],'sec_'+k);
     wireTable(tbl,'sec_'+k,renderSections);
-    const tog=()=>{S.closedSec[k]=(S.closedSec[k]!==false);renderSections();};
+    const tog=()=>{S.closedSec[k]=(S.closedSec[k]===false);renderSections();};
     const hd=sec.querySelector('.sechead');
     hd.addEventListener('click',tog);
     hd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}});
