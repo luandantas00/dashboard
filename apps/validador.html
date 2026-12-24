@@ -47,17 +47,53 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .tr-troca td{background:color-mix(in srgb,#7a3cff 13%,transparent)}.tr-troca td:first-child{box-shadow:inset 3px 0 0 #7a3cff}.tag.t{color:#fff;background:#7a3cff;border-color:#7a3cff}.tag.cl{color:#0b5cad;border-color:#0b5cad}.lg{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
 @media (max-width:700px){.scroll{max-height:380px}th,td{padding:6px 5px}}
+
+/* ===== Estorno futuro por indicador: vendedor > indicador > motivo > linhas (cada nível abre ao clicar) ===== */
+.indgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.indcard{border:1px solid var(--line);border-top:4px solid var(--c,#999);border-radius:14px;padding:12px 14px;background:var(--surface,#fff)}
+.indcard .nm{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.indcard .big{font-size:22px;font-weight:800;margin:2px 0;font-variant-numeric:tabular-nums}
+.indcard .sm{font-size:12px;color:var(--ink2,#555)}
+.ibar{height:8px;border-radius:6px;background:var(--grid,#eee);overflow:hidden;margin-top:8px}.ibar i{display:block;height:100%;background:var(--c,#999)}
+.vlist{display:flex;flex-direction:column;gap:10px}
+details.vcard{border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff);overflow:hidden}
+details.vcard>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:8px;-webkit-tap-highlight-color:transparent}
+details.vcard>summary::-webkit-details-marker{display:none}
+.vh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.vh b{font-size:15px}.vh small{display:block;color:var(--muted);font-size:12px}
+.vtot{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.vtot span{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--grid,#eee);white-space:nowrap}
+.vtot .d{background:#FDE7E7;color:#B42318}.vtot .f{background:#FFF3D6;color:#8A5A00}
+.vstack{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--grid,#eee)}.vstack i{display:block;height:100%}
+.vbody{padding:0 12px 14px;display:flex;flex-direction:column;gap:8px}
+details.icard{border:1px solid var(--line);border-left:5px solid var(--c,#999);border-radius:12px;background:var(--surface2,#fafafa)}
+details.icard>summary,details.mcard>summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:minmax(90px,1fr) auto auto;gap:6px 12px;align-items:center}
+details.icard>summary::-webkit-details-marker,details.mcard>summary::-webkit-details-marker{display:none}
+.qtd{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface,#fff);white-space:nowrap}
+.qtd::after{content:" ▾";opacity:.6}
+details[open]>summary .qtd::after{content:" ▴"}
+.mbody{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
+details.mcard{border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff)}
+details.mcard>summary{grid-template-columns:1fr auto auto;font-size:13px}
+.mv{font-weight:700;font-variant-numeric:tabular-nums}.mv.neg{color:#B42318}.mv.pos{color:#0F7B3E}
+.sit{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;background:#FDE7E7;color:#B42318}.sit.f{background:#FFF3D6;color:#8A5A00}
+@media(max-width:700px){
+  details.icard>summary,details.mcard>summary{grid-template-columns:1fr auto}
+  details.icard>summary .qtd,details.mcard>summary .qtd{justify-self:start}
+  .vh{flex-direction:column}.vtot{justify-content:flex-start}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="top"><div class="eyebrow">Validador</div><h1>Validador de Comissão e Rebate</h1>
-<div class="sub">Cruza o Controle Celular com o extrato de comissão e o extrato de rebate da Claro, aponta o que contestar, o que monitorar e o que é perda. Este módulo não lança nada no DRE.</div></div>
+<div class="sub">Cruza o Controle Celular com o extrato de comissão e o extrato de rebate da Claro, aponta o que contestar, o que monitorar e o que é perda. Só lança no DRE quando você clicar em <b>Publicar no DRE</b> (comissão validada e margem de rebate da competência).</div></div>
 <div class="bar">
  <div class="fg"><span class="fl">Módulo</span><div class="seg" id="segMod" data-sub-nav><button data-m="com" aria-pressed="true">Comissão</button><button data-m="reb" aria-pressed="false">Rebate</button><button data-m="est" aria-pressed="false">Estorno futuro</button></div></div>
  <div class="fg"><span class="fl">Competência</span><select id="selComp"></select></div>
- <div class="fg"><button class="b" id="bEnv">Enviar arquivos</button><button class="b" id="bCfg">Configuração</button></div>
+ <div class="fg"><button class="b" id="bEnv">Enviar arquivos</button><button class="b" id="bCfg">Configuração</button><button class="b pri" id="bDre" title="Leva a comissão validada e a margem de rebate desta competência, por loja, para o DRE">Publicar no DRE</button></div>
 </div>
+<div id="dreMsg"></div>
 <div id="env" hidden></div>
 <div id="cfg" hidden></div>
 <div id="out"></div>
@@ -602,6 +638,28 @@ function tagClasse(c){var k=c==='Contestável'?'c':c==='Em monitoramento'?'m':c=
 function diasPara(iso){return M.diasEntre(HOJE,iso)}
 
 /* ---------- COMISSÃO ---------- */
+
+/* ====================================================================
+   PUBLICAR NO DRE
+   Comissão validada = "Pago pela Claro" por loja (eventos da competência, como no resumo do módulo Comissão).
+   Margem de rebate = ganho real por loja da venda (margem + juros), como no módulo Rebate. Estornos ficam de fora (o DRE tem o seu parâmetro).
+   ==================================================================== */
+async function publicarDre(){
+  var box=$('#dreMsg'),comp=ST.comp;
+  if(!comp){msg(box,'Escolha uma competência.','av');return}
+  msg(box,'Calculando comissão e rebate de '+nomeMes(comp)+'…','');
+  try{
+    var itens={},get=function(k){return itens[k]||(itens[k]={loja:k})},temCom=false,temReb=false;
+    var cc=await lerCC(comp),ext=[];for(var i=0;i<=5;i++){ext=ext.concat(await lerExt(mesAdd(comp,i)))}
+    if(cc.length&&ext.length){var R=M.validarComissao(cc,ext,comp,ST.cfg,HOJE);Object.keys(R.resumo.porLoja).forEach(function(k){if(k.charAt(0)==='(')return;get(k).com=M.r2(R.resumo.porLoja[k].pago);temCom=true})}
+    var reb=[],ccAll=[];for(var a=-1;a<=4;a++)reb=reb.concat(await lerReb(mesAdd(comp,a)));for(var b=-1;b<=1;b++)ccAll=ccAll.concat(await lerCC(mesAdd(comp,b)));
+    if(reb.length){var RB=M.processarRebate(reb,ymRef(comp),ccAll,HOJE);if(RB.tem)Object.keys(RB.porLoja).forEach(function(k){if(k.charAt(0)==='(')return;var o=RB.porLoja[k];get(k).reb={ap:o.ap,margem:o.margem,juros:o.juros,ganho:o.ganho,deb:o.deb};temReb=true})}
+    var lista=Object.keys(itens).map(function(k){return itens[k]});
+    if(!lista.length){msg(box,'Não há comissão nem rebate guardados para '+nomeMes(comp)+'. Envie os arquivos primeiro.','av');return}
+    var r=await P.validadorPublicarDre(comp,lista);
+    msg(box,'Publicado no DRE ('+nomeMes(comp)+'): '+(temCom?'comissão validada':'sem comissão')+' e '+(temReb?'margem de rebate':'sem rebate')+' de '+lista.length+' loja(s). Pode publicar de novo: substitui o mês.','ok')
+  }catch(e){msg(box,esc(e.message||e),'er')}}
+
 async function renderCom(){
   var out=$('#out');if(!ST.comp){out.innerHTML='<section><div class="msg av">Ainda não há Controle Celular guardado. Clique em <b>Enviar arquivos</b> e envie o Controle Celular (.xlsx) e o extrato de comissão (.csv) do parceiro.</div></section>';return}
   out.innerHTML='<section><div class="msg">Calculando…</div></section>';
@@ -715,19 +773,41 @@ async function renderEst(){
     kpi('Futuros (a debitar)',brl(soma(fut)),fut.length+' linha(s) · só informativo','w')+
     kpi('Vendedores com estorno',num(vs.filter(function(v){return v.vend.charAt(0)!=='('}).length),'')+
     kpi('Sem vendedor identificado',num(semV(deb)+semV(fut)),'faltam meses do Controle Celular','w')+'</div></section>';
-  h+='<section><div class="sh"><h2>Por vendedor</h2><span class="hint"><button class="b" id="eXls">Excel</button> <button class="b pri" id="ePub">Publicar para Comissão e Meta</button></span></div><div id="ePubMsg"></div>'+
-   tabela([{t:'Vendedor',k:'vend'},{t:'Loja',f:function(v){return v.loja||'—'}},{t:'Debitados',n:1,f:function(v){return v.d?v.d.n:0}},{t:'Valor debitado',n:1,f:function(v){return v.d?brl(v.d.valor):'—'}},{t:'Futuros',n:1,f:function(v){return v.f?v.f.n:0}},{t:'Valor futuro',n:1,f:function(v){return v.f?brl(v.f.valor):'—'}}],vs,300)+
+  /* ---- visão por indicador: o vendedor recebe por indicador, então estorno também é visto assim ---- */
+  var INDS=[['CONTROLE','Controle','#2563EB'],['POS','Pós','#10B981'],['BL','BL Fixa','#F59E0B'],['TV','TV','#8B5CF6'],['SERV','Serviços','#0EA5E9'],['PRE','Pré','#A78BFA'],['OUT','Outros','#94A3B8']];
+  var indDe=function(e){try{return parent.ExtratoNucleo.classificar(e.tipoOp,e.arquivo,e.plano,0).ind}catch(x){return 'OUT'}};
+  L.forEach(function(e){e.ind=indDe(e)});
+  var sum=function(a){return M.r2(a.reduce(function(s,e){return s+e.valor},0))};
+  var porInd={};INDS.forEach(function(i){porInd[i[0]]={d:[],f:[]}});
+  deb.forEach(function(e){(porInd[e.ind]||porInd.OUT).d.push(e)});fut.forEach(function(e){(porInd[e.ind]||porInd.OUT).f.push(e)});
+  var tot=INDS.reduce(function(s,i){return s+Math.abs(sum(porInd[i[0]].d))+Math.abs(sum(porInd[i[0]].f))},0)||1;
+  h+='<section><div class="sh"><h2>Estornos por indicador</h2><span class="hint">o vendedor recebe por indicador · '+nomeMes(comp)+'</span></div><div class="indgrid">'+INDS.filter(function(i){return porInd[i[0]].d.length||porInd[i[0]].f.length}).map(function(i){
+    var o=porInd[i[0]],vd=sum(o.d),vf=sum(o.f);
+    return '<div class="indcard" style="--c:'+i[2]+'"><div class="nm">'+i[1]+'</div><div class="big">'+brl(vd+vf)+'</div><div class="sm">Debitado <b>'+brl(vd)+'</b> · '+o.d.length+' linha(s)</div><div class="sm">Futuro <b>'+brl(vf)+'</b> · '+o.f.length+' linha(s)</div><div class="ibar"><i style="width:'+(Math.abs(vd+vf)/tot*100)+'%"></i></div></div>'}).join('')+'</div></section>';
+  /* ---- vendedor > indicador > motivo > linhas ---- */
+  var linhaTb=function(a){return tabela([{t:'Venda',f:function(e){return e.dv}},{t:'NTC',f:function(e){return e.ntc}},{t:'Plano',f:function(e){return e.plano}},{t:'Valor',n:1,f:function(e){return brl(e.valor)}}],a,300)};
+  var motivos=function(a,sit){var g={};a.forEach(function(e){var k=e.motivo;(g[k]=g[k]||[]).push(e)});
+    return Object.keys(g).sort(function(x,y){return sum(g[x])-sum(g[y])}).map(function(k){var v=sum(g[k]);
+      return '<details class="mcard"><summary><span>'+esc(k)+'<span class="sit'+(sit==='F'?' f':'')+'">'+(sit==='F'?'Futuro':'Debitado')+'</span></span><span class="qtd">'+g[k].length+' linha(s)</span><span class="mv '+(v<0?'neg':'pos')+'">'+brl(v)+'</span></summary><div class="mbody">'+linhaTb(g[k])+'</div></details>'}).join('')};
+  var vcards=vs.map(function(v){
+    var ld=v.d?v.d.linhas:[],lf=v.f?v.f.linhas:[],vd=sum(ld),vf=sum(lf),vt=Math.abs(vd)+Math.abs(vf)||1;
+    var stack='<div class="vstack">'+INDS.map(function(i){var a=Math.abs(sum(ld.filter(function(e){return e.ind===i[0]})))+Math.abs(sum(lf.filter(function(e){return e.ind===i[0]})));return a?'<i title="'+i[1]+'" style="width:'+(a/vt*100)+'%;background:'+i[2]+'"></i>':''}).join('')+'</div>';
+    var corpo=INDS.map(function(i){var d=ld.filter(function(e){return e.ind===i[0]}),f=lf.filter(function(e){return e.ind===i[0]});if(!d.length&&!f.length)return '';
+      return '<details class="icard" style="--c:'+i[2]+'"><summary><b>'+i[1]+'</b><span class="qtd">'+(d.length+f.length)+' linha(s)</span><span class="mv neg">'+brl(sum(d)+sum(f))+'</span><span class="hint" style="grid-column:1/-1">Debitado '+brl(sum(d))+' ('+d.length+') · Futuro '+brl(sum(f))+' ('+f.length+')</span></summary><div class="mbody">'+motivos(d,'D')+motivos(f,'F')+'</div></details>'}).join('');
+    return '<details class="vcard" data-n="'+esc(M.norm(v.vend))+'"><summary><div class="vh"><div><b>'+esc(v.vend)+'</b><small>'+esc(v.loja||'—')+'</small></div><div class="vtot"><span class="d">Debitado '+brl(vd)+' · '+ld.length+'</span><span class="f">Futuro '+brl(vf)+' · '+lf.length+'</span></div></div>'+stack+'</summary><div class="vbody">'+corpo+'</div></details>'}).join('');
+  h+='<section><div class="sh"><h2>Por vendedor</h2><span class="hint"><input id="eQ" placeholder="Buscar vendedor" style="padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"> <button class="b" id="eXls">Excel</button> <button class="b pri" id="ePub">Publicar para Comissão e Meta</button></span></div><div id="ePubMsg"></div><div class="hint" style="margin-bottom:8px">Toque no vendedor para ver os indicadores, no indicador para ver os motivos e no motivo para ver as linhas estornadas.</div><div class="vlist" id="vList">'+vcards+'</div>'+
    '<div class="hint">Publicar leva só os estornos <b>debitados</b> de '+nomeMes(comp)+' (com vendedor identificado) para o Comissão e Meta, que abate do volume do vendedor. Pode publicar de novo: substitui o mês.</div></section>';
   var todos=deb.map(function(e){return [e,'Debitado']}).concat(fut.map(function(e){return [e,'Futuro']}));
   h+=fold('Linhas e motivos','<div class="row"><select id="eV"><option value="">Todos os vendedores</option>'+vs.map(function(v){return '<option>'+esc(v.vend)+'</option>'}).join('')+'</select><select id="eT"><option value="">Debitados e futuros</option><option>Debitado</option><option>Futuro</option></select><input id="eB" placeholder="Buscar NTC, plano, motivo"></div><div id="eTb"></div>',false,todos.length+' linha(s)');
   out.innerHTML=h;
   function pinta(){var v=$('#eV').value,t=$('#eT').value,q=M.norm($('#eB').value),f=todos.filter(function(x){var e=x[0];return(!v||(e.vend||'(vendedor não identificado)')===v)&&(!t||x[1]===t)&&(!q||M.norm([e.ntc,e.plano,e.motivo,e.arquivo].join(' ')).indexOf(q)>=0)});
-    $('#eTb').innerHTML=tabela([{t:'Situação',f:function(x){return x[1]}},{t:'Vendedor',f:function(x){return x[0].vend||'(não identificado)'}},{t:'Venda',f:function(x){return x[0].dv}},{t:'NTC',f:function(x){return x[0].ntc}},{t:'Plano',f:function(x){return x[0].plano}},{t:'Motivo',f:function(x){return x[0].motivo}},{t:'Valor',n:1,f:function(x){return brl(x[0].valor)}}],f,400);return f}
+    $('#eTb').innerHTML=tabela([{t:'Situação',f:function(x){return x[1]}},{t:'Indicador',f:function(x){return x[0].ind}},{t:'Vendedor',f:function(x){return x[0].vend||'(não identificado)'}},{t:'Venda',f:function(x){return x[0].dv}},{t:'NTC',f:function(x){return x[0].ntc}},{t:'Plano',f:function(x){return x[0].plano}},{t:'Motivo',f:function(x){return x[0].motivo}},{t:'Valor',n:1,f:function(x){return brl(x[0].valor)}}],f,400);return f}
+  $('#eQ').oninput=function(){var q=M.norm(this.value);Array.prototype.forEach.call(document.querySelectorAll('#vList .vcard'),function(d){d.style.display=!q||d.getAttribute('data-n').indexOf(q)>=0?'':'none'})};
   pinta();$('#eV').onchange=pinta;$('#eT').onchange=pinta;$('#eB').oninput=pinta;
-  $('#eXls').onclick=function(){baixar('Estornos_'+comp+'.xlsx',[['Situação','Vendedor','Loja','Data da venda','NTC','Plano','Motivo','Valor']].concat(todos.map(function(x){var e=x[0];return [x[1],e.vend||'(não identificado)',e.loja,e.dv,e.ntc,e.plano,e.motivo,e.valor]})),'Estornos')};
+  $('#eXls').onclick=function(){baixar('Estornos_'+comp+'.xlsx',[['Situação','Indicador','Vendedor','Loja','Data da venda','NTC','Plano','Motivo','Valor']].concat(todos.map(function(x){var e=x[0];return [x[1],e.ind,e.vend||'(não identificado)',e.loja,e.dv,e.ntc,e.plano,e.motivo,e.valor]})),'Estornos')};
   $('#ePub').onclick=async function(){
     var pm=$('#ePubMsg');pm.innerHTML='';
-    var itens=gD.filter(function(g){return g.ident}).map(function(g){return {vend:g.vend,loja:g.loja,linhas:g.linhas.map(function(e){return {ntc:e.ntc,dv:e.dv,tipo:e.tipo,plano:e.plano,franq:e.franq,com:e.com,mu:e.mu,valor:e.valor,motivo:e.motivo}})}});
+    var itens=gD.filter(function(g){return g.ident}).map(function(g){return {vend:g.vend,loja:g.loja,linhas:g.linhas.map(function(e){return {ind:e.ind,ntc:e.ntc,dv:e.dv,tipo:e.tipo,plano:e.plano,franq:e.franq,com:e.com,mu:e.mu,valor:e.valor,motivo:e.motivo}})}});
     if(!itens.length){msg(pm,'Nenhum estorno debitado com vendedor identificado para publicar.','av');return}
     try{var r=await P.validadorPublicarEstornos(comp,itens);msg(pm,'Publicado: '+itens.length+' vendedor(es) em '+r.lojas+' loja(s). O Comissão e Meta já abate esses estornos do volume de '+nomeMes(comp)+'.'+(r.semLoja.length?' Sem loja cadastrada para: '+esc(r.semLoja.join(', '))+'.':''),'ok')}catch(e){msg(pm,esc(e.message||e),'er')}}
 }
@@ -735,6 +815,7 @@ async function renderEst(){
 function render(){try{(ST.mod==='com'?renderCom():ST.mod==='est'?renderEst():renderReb()).catch(function(e){$('#out').innerHTML='<section><div class="msg er">'+esc(e.message||e)+'</div></section>'})}catch(e){$('#out').innerHTML='<section><div class="msg er">'+esc(e.message||e)+'</div></section>'}}
 document.querySelectorAll('#segMod button').forEach(function(b){b.onclick=function(){ST.mod=b.dataset.m;document.querySelectorAll('#segMod button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});montarComp();render()}});
 $('#selComp').onchange=function(){ST.comp=this.value;render()};
+$('#bDre').onclick=publicarDre;
 $('#bEnv').onclick=function(){var e=$('#env');e.hidden=!e.hidden;if(!e.hidden)montarEnv()};
 $('#bCfg').onclick=function(){var e=$('#cfg');e.hidden=!e.hidden;if(!e.hidden)montarCfg()};
 carregarBasico().then(function(){montarComp();if(!ST.meses.cc.length&&!ST.meses.reb.length){$('#env').hidden=false;montarEnv()}render()}).catch(function(e){$('#out').innerHTML='<section><div class="msg er">'+esc(e.message||e)+'</div></section>'});

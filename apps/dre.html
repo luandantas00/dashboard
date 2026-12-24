@@ -114,26 +114,39 @@ const pc=(v,d=1)=>(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximu
 const ml=m=>MES[+m.slice(5)-1]+'/'+m.slice(2,4);
 
 /* ---------- plano de contas ---------- */
-const AC={'1.01':'Margem de aparelhos (venda − custo)','1.02':'Prestação de serviços','1.03':'Comissões / Intermediação (Claro)','1.04':'Locação','1.05':'Outras receitas — chip',
+const AC={'1.01':'Margem de aparelhos (rebate: margem + juros)','1.02':'Prestação de serviços','1.03':'Comissões validadas (Claro)','1.04':'Locação','1.05':'Outras receitas — chip',
  '2.01':'Devoluções e descontos','2.02':'Estornos (% da receita bruta)',
- '3.01':'Custo da mercadoria vendida (CMV)','3.02':'Custo dos serviços prestados','3.03':'Taxas de cartão (crédito e débito)','3.04':'Comissões pagas a vendedores','3.05':'Premiações e campanhas de vendas','3.06':'Taxas Parcelex','3.07':'Taxas Jimmo','3.08':'Antecipação de recebíveis','3.09':'Taxas de Pix e boleto','3.10':'Fretes e entregas','3.11':'Perdas e avarias de aparelhos',
+ '3.01':'Custo da mercadoria vendida (CMV)','3.02':'Custo dos serviços prestados','3.03':'Taxas de cartão (% por parcelamento)','3.04':'Comissões pagas a vendedores','3.05':'Premiações e campanhas de vendas','3.06':'Taxas Parcelex','3.07':'Taxas Jimmo','3.08':'Antecipação de recebíveis','3.09':'Taxas de Pix e boleto','3.10':'Fretes e entregas','3.11':'Perdas e avarias de aparelhos',
  '4.01':'Folha de pagamento e encargos','4.02':'Aluguel e condomínio','4.03':'Energia, água e internet','4.04':'Marketing','4.05':'Outras despesas operacionais',
  '5.01':'Receitas financeiras','5.02':'Despesas financeiras (juros, tarifas, IOF)','6.01':'IRPJ / CSLL (fora do Simples)'};
-const MOD=['1.01','1.03','1.05','2.02'];      // calculadas pelo painel (não aceitam lançamento)
+const MOD=['1.01','1.03','1.05','2.02','3.03'];      // calculadas pelo painel (não aceitam lançamento)
 const MAN=Object.keys(AC).filter(c=>MOD.indexOf(c)<0);
 const grpOf=c=>+c[0];
 const codeOf=s=>{const m=String(s||'').match(/^\s*(\d\.\d{2})/);return m?m[1]:null};
 
 /* ---------- base de dados (dataset "dre") ---------- */
-const CFG0={aliq:{com:0.112,ap:0.06,chip:0.06,man:0.06},estorno:0.10,marca:{APPLE:0.15,MOTOROLA:0.20,DEMAIS:0.25,PRE:0.10},min:25};
-let DB=Object.assign({v:1,lojas:[],com:[],ap:[],chip:[],lanc:[],fixos:[],base:{ini:null,fim:null,arq:[]}},window.__DRE||{});
+const CFG0={aliq:{com:0.03,ap:0.06,chip:0.06,man:0.03},estorno:0.10,marca:{APPLE:0.15,MOTOROLA:0.20,DEMAIS:0.25,PRE:0.10},min:25};
+let DB=Object.assign({v:1,lojas:[],com:[],ap:[],chip:[],cart:[],lanc:[],fixos:[],base:{ini:null,fim:null,arq:[]}},window.__DRE||{});
 DB.cfg=Object.assign({},CFG0,DB.cfg||{});['aliq','marca'].forEach(k=>DB.cfg[k]=Object.assign({},CFG0[k],(DB.cfg||{})[k]||{}));
 if(!DB.fixos.length&&DB.lanc.length){const u={};DB.lanc.forEach(x=>{const k=nb(x.l)+'|'+x.c;if(!u[k]||x.m>u[k].m)u[k]=x});DB.fixos=Object.values(u).map(x=>({l:x.l,c:x.c,v:x.v}));DB.lanc=[]}
+/* Imposto desta empresa (simples): ISS de 3% sobre comissão e sobre prestação de serviço; aparelho e chip pagam imposto de venda de produto sobre o VALOR TOTAL VENDIDO.
+   Migração única: bases antigas tinham 11,2% (DAS) na comissão; ao abrir, troca por ISS 3% e marca iss3. Depois disso o valor é o que você digitar. */
+if(!DB.cfg.iss3){DB.cfg.aliq.com=0.03;DB.cfg.aliq.man=0.03;DB.cfg.iss3=true}
+/* comissão validada e margem de rebate publicadas pelo Validador (dataset dre-validador), por loja e mês */
+const VAL=(window.__DREVAL&&window.__DREVAL.meses)||{};
+/* Simples Nacional — Anexo I (comércio). Alíquota EFETIVA pela faixa da receita dos últimos 12 meses (RBT12) de cada RAZÃO SOCIAL:
+   efetiva = (RBT12 × nominal − parcela a deduzir) ÷ RBT12. Lojas da mesma razão social somam o faturamento (grupo econômico com CNPJs separados). */
+const SIMPLES=[[180000,.04,0],[360000,.073,5940],[720000,.095,13860],[1800000,.107,22500],[3600000,.143,87300],[4800000,.19,378000]];
+function aliqEfetiva(rbt){if(!(rbt>0))return SIMPLES[0][1];const f=SIMPLES.find(x=>rbt<=x[0])||SIMPLES[SIMPLES.length-1];return Math.max(0,(rbt*f[1]-f[2])/rbt)}
+DB.cfg.taxa=DB.cfg.taxa||{};   // taxa de cartão (%) por nº de parcelas
+if(DB.cfg.simples===undefined)DB.cfg.simples=true;DB.cfg.rs=DB.cfg.rs||{};
 let dirty=false;
 const BK=['APPLE','MOTOROLA','DEMAIS','PRE'];
 let XI={};   // índices
 function reindex(){
-  XI={ap:{},com:{},chip:{},l:{}};
+  XI={ap:{},com:{},chip:{},l:{},v:{},cart:{}};
+  (DB.cart||[]).forEach(r=>{const k=nb(DB.lojas[r[1]])+'|'+r[0].slice(0,7);(XI.cart[k]||(XI.cart[k]=[])).push([r[2],r[4]])});
+  Object.keys(VAL).forEach(ym=>{const ls=(VAL[ym]||{}).lojas||{};Object.keys(ls).forEach(n=>{XI.v[nb(n)+'|'+ym]=ls[n]})});
   const lk=DB.lojas.map(nb);
   DB.ap.forEach(r=>{const k=lk[r[1]]+'|'+r[0].slice(0,7);(XI.ap[k]||(XI.ap[k]=[])).push([r[2],r[3]])});
   DB.com.forEach(r=>{const k=lk[r[1]]+'|'+r[0].slice(0,7),o=XI.com[k]||(XI.com[k]=[0,0]);o[0]+=r[2];o[1]+=r[3]});
@@ -145,26 +158,41 @@ function reindex(){
 let MEMO={};
 function lojaKeys(){const s=new Map();DB.lojas.forEach(n=>s.set(nb(n),n));DB.lanc.concat(DB.fixos).forEach(x=>{if(!s.has(nb(x.l)))s.set(nb(x.l),x.l)});return [...s.keys()].sort()}
 function lojaNome(k){const f=DB.lojas.find(n=>nb(n)===k)||(DB.lanc.concat(DB.fixos).find(x=>nb(x.l)===k)||{}).l||k;return tc(String(f).replace(/\s*\(.*\)\s*/,''))}
-function mesesList(){const s=new Set();DB.ap.forEach(r=>s.add(r[0].slice(0,7)));DB.com.forEach(r=>s.add(r[0].slice(0,7)));DB.chip.forEach(r=>s.add(r[0].slice(0,7)));DB.lanc.forEach(x=>s.add(x.m));return [...s].sort()}
+function mesesList(){const s=new Set();Object.keys(VAL).forEach(m=>s.add(m));DB.ap.forEach(r=>s.add(r[0].slice(0,7)));DB.com.forEach(r=>s.add(r[0].slice(0,7)));DB.chip.forEach(r=>s.add(r[0].slice(0,7)));DB.lanc.forEach(x=>s.add(x.m));return [...s].sort()}
 
+/* faturamento bruto de uma loja no mês (base do Simples): aparelho vendido + chip + comissão + serviços/locação */
+function revRaw(lk,m){const key=lk+'|'+m,ap=XI.ap[key]||[],com=XI.com[key]||[0,0],chip=XI.chip[key]||[0,0],vv=XI.v[key]||{};let f=0;ap.forEach(a=>f+=a[1]);
+  return f+chip[1]+(vv.com!=null?vv.com:com[0]+com[1])+(XI.l[key+'|1.02']||0)+(XI.l[key+'|1.04']||0)}
+const RSK=lk=>(DB.cfg.rs[lk]||'').trim().toUpperCase();
+const mIdx=m=>+m.slice(0,4)*12+ +m.slice(5)-1;
+/* RBT12 da razão social g até o mês m; com menos de 12 meses de base, anualiza pela média dos meses com faturamento */
+function rbt12(g,m){const lks=lojaKeys().filter(k=>RSK(k)===g),ms=mesesList().filter(x=>mIdx(x)<=mIdx(m)&&mIdx(x)>mIdx(m)-12);let sum=0,n=0;
+  ms.forEach(x=>{const v=lks.reduce((a,k)=>a+revRaw(k,x),0);if(v>0){sum+=v;n++}});return n?(n<12?sum/n*12:sum):0}
+function aliqLoja(lk,m){return DB.cfg.simples?aliqEfetiva(rbt12(RSK(lk),m)):null}
 /* ---------- cálculo por loja × mês ---------- */
 function calc(lk,m){
   const key=lk+'|'+m;if(MEMO[key])return MEMO[key];
-  const cf=DB.cfg,ap=XI.ap[key]||[],com=XI.com[key]||[0,0],chip=XI.chip[key]||[0,0],L=c=>XI.l[lk+'|'+m+'|'+c]||0;
+  const cf=DB.cfg,ap=XI.ap[key]||[],com=XI.com[key]||[0,0],chip=XI.chip[key]||[0,0],vv=XI.v[key]||{},L=c=>XI.l[lk+'|'+m+'|'+c]||0;
   let mg=0,fat=0;ap.forEach(a=>{const p=cf.marca[BK[a[0]]]||0;mg+=Math.max(a[1]*p,cf.min);fat+=a[1]});
-  const o={};o.r101=r2(mg);o.r103=r2(com[0]+com[1]);o.r105=r2(chip[1]);o.r102=L('1.02');o.r104=L('1.04');
+  const o={};
+  /* com Validador publicado: comissão = paga pela Claro e validada; aparelho = margem real do rebate (margem + juros). Senão, estimativa do Controle Celular */
+  o.vCom=vv.com!=null?1:0;o.vReb=vv.reb?1:0;o.rebDeb=vv.reb?r2(vv.reb.deb||0):0;
+  o.r101=r2(vv.reb?vv.reb.ganho:mg);o.r103=r2(vv.com!=null?vv.com:com[0]+com[1]);o.r105=r2(chip[1]);o.r102=L('1.02');o.r104=L('1.04');
   o.RB=r2(o.r101+o.r102+o.r103+o.r104+o.r105);
   o.d201=L('2.01');o.e202=r2(o.RB*cf.estorno);
-  o.das=r2(o.r103*cf.aliq.com+fat*cf.aliq.ap+o.r105*cf.aliq.chip+(o.r102+o.r104)*cf.aliq.man);
+  const aP=aliqLoja(lk,m);o.aliqP=aP;
+  o.das=r2(o.r103*cf.aliq.com+fat*(aP!=null?aP:cf.aliq.ap)+o.r105*(aP!=null?aP:cf.aliq.chip)+(o.r102+o.r104)*cf.aliq.man);   // ISS s/ comissão e serviço; produto (aparelho e chip) s/ valor total vendido
   o.RL=r2(o.RB-o.d201-o.e202-o.das);
-  o.c={};o.C3=0;Object.keys(AC).filter(c=>grpOf(c)===3).forEach(c=>{o.c[c]=L(c);o.C3+=o.c[c]});
+  /* taxa de cartão = valor no cartão × % da taxa do parcelamento (Controle Celular: colunas Valor Cartão e Par) */
+  o.fCard=r2((XI.cart[key]||[]).reduce((a,x)=>a+x[1]*((cf.taxa[x[0]]||0)/100),0));
+  o.c={};o.C3=0;Object.keys(AC).filter(c=>grpOf(c)===3).forEach(c=>{o.c[c]=c==='3.03'?o.fCard:L(c);o.C3+=o.c[c]});
   o.LB=r2(o.RL-o.C3);
   o.c4={};o.D4=0;Object.keys(AC).filter(c=>grpOf(c)===4).forEach(c=>{o.c4[c]=L(c);o.D4+=o.c4[c]});
   o.LO=r2(o.LB-o.D4);o.f501=L('5.01');o.f502=L('5.02');o.i601=L('6.01');
   o.LL=r2(o.LO+o.f501-o.f502-o.i601);
   o.fat=r2(fat);o.nAp=ap.length;o.nChip=chip[0];o.nCom=0;
   o.cost=Object.keys(AC).some(c=>grpOf(c)>=3&&grpOf(c)<=5&&XI.l[lk+'|'+m+'|'+c]!=null);
-  o.has=ap.length||com[0]||com[1]||chip[1]||o.cost||o.r102||o.r104;
+  o.has=ap.length||com[0]||com[1]||chip[1]||o.cost||o.r102||o.r104||o.vCom||o.vReb;
   return MEMO[key]=o}
 function total(lks,m){const t={c:{},c4:{},cost:false,has:false,nlj:0,ncost:0};
   lks.forEach(k=>{const o=calc(k,m);if(!o.has)return;t.nlj++;if(o.cost)t.ncost++;
@@ -182,44 +210,46 @@ function parseCC(buf,nome){
   wb.SheetNames.forEach(sn=>{const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null,blankrows:false});
     for(let i=0;i<Math.min(6,a.length);i++){const H=(a[i]||[]).map(norm);if(H.indexOf('VALOR VENDA')>=0&&H.indexOf('DATA')>=0&&(!best||a.length>best.a.length)){best={a,hi:i,H};break}}});
   if(!best)throw new Error('Não encontrei as colunas do Controle Celular (Data, Valor Venda…) em "'+nome+'".');
-  const I=n=>best.H.indexOf(n),C={loja:I('LOJA (VENDA)'),data:I('DATA'),tipo:I('TIPO DE ATIVACAO'),plano:I('PLANO/SERVICO'),vend:I('VENDEDOR'),com:I('COMISSAO'),res:I('COMISSAO RES'),desc:I('DESCRICAO DO PRODUTO'),val:I('VALOR VENDA')};
+  const I=n=>best.H.indexOf(n),C={loja:I('LOJA (VENDA)'),data:I('DATA'),tipo:I('TIPO DE ATIVACAO'),plano:I('PLANO/SERVICO'),vend:I('VENDEDOR'),com:I('COMISSAO'),res:I('COMISSAO RES'),desc:I('DESCRICAO DO PRODUTO'),val:I('VALOR VENDA'),vc:I('VALOR CARTAO'),par:I('PAR')};
   if(C.loja<0||C.val<0)throw new Error('Faltam colunas (Loja (Venda), Valor Venda) em "'+nome+'".');
   const lojas=DB.lojas.slice(),li=n=>{const k=nb(n);let i=lojas.findIndex(x=>nb(x)===k);if(i<0){lojas.push(String(n).trim());i=lojas.length-1}return i};
   const lojaDe=(v,ds,l)=>{for(const g of REG)if(g.v.indexOf(v)>=0&&ds>=g.desde)return g.loja;return l};
-  const com=new Map(),chip=new Map(),ap=[];let rows=0,ini='9999',fim='0000',seg=0;
+  const com=new Map(),chip=new Map(),cart=new Map(),ap=[];let rows=0,ini='9999',fim='0000',seg=0;
   for(let i=best.hi+1;i<best.a.length;i++){const r=best.a[i];if(!r)continue;const ds=pdate(r[C.data]);if(!ds)continue;const l0=String(r[C.loja]||'').trim();if(!l0)continue;rows++;
     if(ds<ini)ini=ds;if(ds>fim)fim=ds;
     const vend=C.vend>=0?String(r[C.vend]||'').trim().toUpperCase():'',L=li(lojaDe(vend,ds,l0));
     const c1=C.com>=0?nBR(r[C.com]):0,c2=C.res>=0?nBR(r[C.res]):0;
     if(c1||c2){const k=ds+'|'+L,o=com.get(k)||[ds,L,0,0];o[2]+=c1;o[3]+=c2;com.set(k,o)}
     if(C.plano>=0&&norm(r[C.plano])==='SEGURO PROTECAO MOVEL'){seg++;continue}
+    const vc=C.vc>=0?nBR(r[C.vc]):0,par=C.par>=0?Math.round(nBR(r[C.par])):0;   // valor pago no cartão e nº de parcelas (para a taxa de cartão)
+    if(vc>0&&par>0){const k=ds+'|'+L+'|'+par,o=cart.get(k)||[ds,L,par,0,0];o[3]++;o[4]+=vc;cart.set(k,o)}
     const v=nBR(r[C.val]);
     if(v>60){const pre=norm(r[C.tipo])==='ATIVACAO PRE';ap.push([ds,L,pre?3:brandOf(r[C.desc]),r2(v)])}
     else if(v>=10){const k=ds+'|'+L,o=chip.get(k)||[ds,L,0,0];o[2]++;o[3]+=v;chip.set(k,o)}}
   if(!rows)throw new Error('Nenhuma linha com data válida em "'+nome+'".');
-  return {lojas,com:[...com.values()].map(o=>[o[0],o[1],r2(o[2]),r2(o[3])]),chip:[...chip.values()].map(o=>[o[0],o[1],o[2],r2(o[3])]),ap,rows,ini,fim,seg}}
+  return {lojas,cart:[...cart.values()].map(o=>[o[0],o[1],o[2],o[3],r2(o[4])]),com:[...com.values()].map(o=>[o[0],o[1],r2(o[2]),r2(o[3])]),chip:[...chip.values()].map(o=>[o[0],o[1],o[2],r2(o[3])]),ap,rows,ini,fim,seg}}
 function mesclarBase(p,nome){ // troca os dias do período do arquivo
   const old=DB.lojas.slice(),map=p.lojas.map(n=>{return n}); // p.lojas já contém as antigas na mesma ordem
   DB.lojas=p.lojas;
   const dentro=ds=>ds>=p.ini&&ds<=p.fim;
-  DB.com=DB.com.filter(r=>!dentro(r[0])).concat(p.com);DB.chip=DB.chip.filter(r=>!dentro(r[0])).concat(p.chip);DB.ap=DB.ap.filter(r=>!dentro(r[0])).concat(p.ap);
+  DB.cart=(DB.cart||[]).filter(r=>!dentro(r[0])).concat(p.cart||[]);DB.com=DB.com.filter(r=>!dentro(r[0])).concat(p.com);DB.chip=DB.chip.filter(r=>!dentro(r[0])).concat(p.chip);DB.ap=DB.ap.filter(r=>!dentro(r[0])).concat(p.ap);
   const b=DB.base;b.ini=!b.ini||p.ini<b.ini?p.ini:b.ini;b.fim=!b.fim||p.fim>b.fim?p.fim:b.fim;b.arq=(b.arq||[]).concat([{n:nome,ini:p.ini,fim:p.fim,em:new Date().toISOString().slice(0,10)}]).slice(-20);
   reindex()}
 
 /* ---------- lançamentos (planilha do Luan) ---------- */
 function parseLanc(buf,nome){
   const wb=XLSX.read(buf,{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:false});
-  const H=(a[0]||[]).map(norm),iL=H.indexOf('LOJA'),iC=H.indexOf('CONTA'),iM=H.indexOf('COMPETENCIA'),iV=H.indexOf('VALOR')>=0?H.indexOf('VALOR'):H.indexOf('VALOR MENSAL');
+  const H=(a[0]||[]).map(norm),iR=H.findIndex(x=>x==='RAZAO SOCIAL'||x==='RAZAO'),rsMap={},iL=H.indexOf('LOJA'),iC=H.indexOf('CONTA'),iM=H.indexOf('COMPETENCIA'),iV=H.indexOf('VALOR')>=0?H.indexOf('VALOR'):H.indexOf('VALOR MENSAL');
   if(iL<0||iC<0||iV<0)throw new Error('A planilha precisa ter as colunas Loja, Conta e Valor mensal.');
   const out=new Map();let pulou=0;
   for(let i=1;i<a.length;i++){const r=a[i];if(!r||r[iL]==null)continue;const c=codeOf(r[iC]);if(!c||!AC[c]){pulou++;continue}
     if(MOD.indexOf(c)>=0){pulou++;continue}  // 1.01, 1.03, 1.05 e 2.02 saem da base do Controle Celular
     let m=null;const t=iM<0?'':r[iM];if(iM<0)m='0000-00';else if(t instanceof Date)m=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');else{const q=String(t).match(/(\d{1,2})\/(\d{4})/);if(q)m=q[2]+'-'+q[1].padStart(2,'0');else{const q2=String(t).match(/(\d{4})-(\d{2})/);if(q2)m=q2[1]+'-'+q2[2]}}
     if(!m){pulou++;continue}
-    const lk=nb(r[iL]),k=lk+'|'+m+'|'+c,o=out.get(k)||{l:String(r[iL]).replace(/\s*\(.*\)\s*/,'').trim(),c,m,v:0};o.v=r2(o.v+nBR(r[iV]));out.set(k,o)}
-  return {itens:[...out.values()],pulou,nome}}
+    const lk=nb(r[iL]);if(iR>=0&&r[iR])rsMap[lk]=String(r[iR]).trim();const k=lk+'|'+m+'|'+c,o=out.get(k)||{l:String(r[iL]).replace(/\s*\(.*\)\s*/,'').trim(),c,m,v:0};o.v=r2(o.v+nBR(r[iV]));out.set(k,o)}
+  return {itens:[...out.values()],pulou,nome,rs:rsMap}}
 function aplicarLanc(p){const ult={};p.itens.forEach(x=>{const k=nb(x.l)+'|'+x.c;if(!ult[k]||x.m>ult[k].m)ult[k]=x});
-  DB.fixos=Object.values(ult).map(x=>({l:x.l,c:x.c,v:x.v}));DB.lanc=[];reindex()}
+  DB.fixos=Object.values(ult).map(x=>({l:x.l,c:x.c,v:x.v}));DB.lanc=[];if(p.rs)Object.assign(DB.cfg.rs,p.rs);reindex()}
 function setLanc(lk,m,c,v){DB.fixos=DB.fixos.filter(y=>!(nb(y.l)===lk&&y.c===c));if(v!==''&&v!=null&&!isNaN(v))DB.fixos.push({l:lojaNome(lk),c,v:r2(+v)});DB.lanc=DB.lanc.filter(y=>!(nb(y.l)===lk&&y.c===c));reindex()}
 
 /* ---------- visões ---------- */
@@ -231,7 +261,7 @@ function lines(){
   R.push({k:'grp',t:'1  RECEITA BRUTA',f:o=>o.RB});
   ln('1.01',o=>o.r101);ln('1.02',o=>o.r102);ln('1.03',o=>o.r103);ln('1.04',o=>o.r104);ln('1.05',o=>o.r105);
   R.push({k:'grp',t:'2  DEDUÇÕES DA RECEITA',f:o=>-(o.d201+o.e202+o.das)});
-  ln('2.01',o=>-o.d201);R.push({k:'ln',t:'2.02  Estornos ('+pc(cf.estorno,0)+' da receita bruta)',f:o=>-o.e202});R.push({k:'ln',t:'(−)  Simples Nacional (DAS) calculado',f:o=>-o.das});
+  ln('2.01',o=>-o.d201);R.push({k:'ln',t:'2.02  Estornos ('+pc(cf.estorno,0)+' da receita bruta)',f:o=>-o.e202});R.push({k:'ln',t:'(−)  Impostos: ISS s/ comissão e serviço · venda de produto s/ total vendido',f:o=>-o.das});
   R.push({k:'sb',t:'=  RECEITA LÍQUIDA',f:o=>o.RL});
   R.push({k:'grp',t:'3  CUSTOS VARIÁVEIS',f:o=>-o.C3});Object.keys(AC).filter(c=>grpOf(c)===3).forEach(c=>ln(c,o=>-(o.c[c]||0)));
   R.push({k:'sb',t:'=  LUCRO BRUTO',f:o=>o.LB});R.push({k:'pc',t:'% Margem bruta',f:o=>o.RB?o.LB/o.RB:null});
@@ -240,8 +270,9 @@ function lines(){
   R.push({k:'grp',t:'5  RESULTADO FINANCEIRO',f:o=>o.f501-o.f502});ln('5.01',o=>o.f501);ln('5.02',o=>-o.f502);
   R.push({k:'grp',t:'6  IMPOSTOS SOBRE O LUCRO',f:o=>-o.i601});ln('6.01',o=>-o.i601);
   R.push({k:'sb',t:'=  LUCRO LÍQUIDO',f:o=>o.LL});R.push({k:'pc',t:'% Margem líquida',f:o=>o.RB?o.LL/o.RB:null});
-  R.push({k:'hd',t:'INFORMAÇÕES COMPLEMENTARES (não somam no resultado)'});
-  R.push({k:'info',t:'Faturamento de aparelhos (base do imposto)',f:o=>o.fat});R.push({k:'info',t:'Margem de aparelho sobre o faturamento',f:o=>o.fat?o.r101/o.fat:null,pct:true});
+  R.push({k:'hd',t:'DEMONSTRATIVO (não soma no resultado)'});
+  R.push({k:'info',t:'Valor bruto vendido de aparelhos (base do imposto; no DRE entra só a margem)',f:o=>o.fat});R.push({k:'info',t:'Valor bruto vendido de chip (base do imposto)',f:o=>o.r105});
+  R.push({k:'info',t:'Lojas com comissão validada pelo Validador',f:o=>o.vCom,int:true});R.push({k:'info',t:'Lojas com margem de rebate do Validador',f:o=>o.vReb,int:true});R.push({k:'info',t:'Estornos de rebate debitados no mês (informativo)',f:o=>o.rebDeb});R.push({k:'info',t:'Margem de aparelho sobre o faturamento',f:o=>o.fat?o.r101/o.fat:null,pct:true});
   R.push({k:'info',t:'Aparelhos vendidos (qtd)',f:o=>o.nAp,int:true});R.push({k:'info',t:'Chips vendidos (qtd)',f:o=>o.nChip,int:true});
   return R}
 function fmtCell(r,v){if(v==null||!isFinite(v))return '—';if(r.k==='pc'||r.pct)return pc(v);if(r.int)return nf0(v);return (v<0?'−':'')+Math.abs(v).toLocaleString('pt-BR',{maximumFractionDigits:0})}
@@ -278,7 +309,7 @@ function vMes(){
   const lks=lojaKeys().filter(k=>calc(k,m).has),t=total(lks,m);
   if(!lks.length)return '<div class="empty">Sem dados em '+ml(m)+'.</div>';
   const aviso=t.ncost<t.nlj?'<div class="note" style="margin:0 0 10px"><b>Prévia:</b> '+(t.ncost===0?'nenhuma loja tem custos e despesas lançados neste mês, então o lucro mostrado considera só receita, estorno e imposto.':'só '+t.ncost+' de '+t.nlj+' lojas têm custos e despesas lançados neste mês; o lucro das demais está sem despesas.')+' Preencha em <b>alimentação de dados</b> (parte de baixo).</div>':'';
-  const cards='<div class="grid g4">'+kpi('Receita bruta',brl(t.RB),'margem de aparelho + comissão + chip','var(--brand)')+kpi('Receita líquida',brl(t.RL),'após estorno ('+pc(DB.cfg.estorno,0)+') e DAS de '+brl(t.das),'var(--good)')
+  const cards='<div class="grid g4">'+kpi('Receita bruta',brl(t.RB),'margem de aparelho (rebate) + comissão validada + chip','var(--brand)')+kpi('Receita líquida',brl(t.RL),'após estorno ('+pc(DB.cfg.estorno,0)+') e impostos de '+brl(t.das),'var(--good)')
    +kpi('Lucro bruto',brl(t.LB),t.RB?pc(t.LB/t.RB)+' da receita bruta':'—','#F59E0B')+kpi('Lucro líquido',brl(t.LL),t.RB?pc(t.LL/t.RB)+' da receita bruta':'—',t.LL>=0?'var(--good)':'var(--bad)')+'</div>';
   const cols=lks.map(k=>({h:esc(lojaNome(k)),o:calc(k,m)})).concat([{h:'Total do grupo',o:t,tot:true}]);
   const comp=lks.map(k=>({k,o:calc(k,m)})).sort((a,b)=>b.o.RB-a.o.RB),mx=Math.max(...comp.map(c=>c.o.RB),1);
@@ -324,18 +355,48 @@ function vLan(){
   let g='<div class="lg" style="grid-template-columns:'+cols+'"><div class="l" style="font-weight:800;color:var(--mut)">CONTA</div>'+lks.map(k=>'<div style="font-weight:800;color:var(--mut)">'+esc(lojaNome(k))+'</div>').join('');
   MAN.forEach(c=>{g+='<div class="l" title="'+esc(AC[c])+'">'+c+'  '+esc(AC[c])+'</div>'+lks.map(k=>{const v=XI.l[k+'|'+(S.m||'0')+'|'+c],f=DB.fixos.find(x=>nb(x.l)===k&&x.c===c);return '<div><input type="number" step="0.01" data-l="'+k+'" data-c="'+c+'" value="'+(f?f.v:'')+'" placeholder="—"></div>'}).join('')});
   g+='</div>';
-  return imp+'<div class="card" style="margin-top:12px"><h3>Valores mensais por loja e conta</h3><div class="dre" style="padding:6px">'+g+'</div></div>'}
-function vFeed(){return '<div class="feed">'+vLan()+'<div style="margin-top:12px">'+vPar()+'</div><div style="margin-top:12px">'+vBas()+'</div></div>'}
+  return imp+vTaxa()+'<div class="card" style="margin-top:12px"><h3>Valores mensais por loja e conta</h3><div class="dre" style="padding:6px">'+g+'</div></div>'}
+function vFeed(){return '<div class="feed">'+vLan()+vLista()+'<div style="margin-top:12px">'+vPar()+'</div><div style="margin-top:12px">'+vBas()+'</div></div>'}
 function baixarModelo(){const rows=[['Loja','Conta','Descrição','Valor mensal']];lojaKeys().forEach(k=>MAN.forEach(c=>{const f=DB.fixos.find(x=>nb(x.l)===k&&x.c===c);rows.push([lojaNome(k),c,AC[c],f?f.v:null])}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Custos mensais');
   const a=XLSX.write(wb,{bookType:'xlsx',type:'array'});const u=URL.createObjectURL(new Blob([a],{type:'application/octet-stream'}));const l=document.createElement('a');l.href=u;l.download='custos-mensais-dre.xlsx';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},500)}
 function pin(id,v,p,step){return '<label>'+p+'<input type="number" step="'+(step||'0.1')+'" id="'+id+'" value="'+v+'"></label>'}
 function vPar(){const c=DB.cfg;
-  return '<div class="card"><h3>Imposto — Simples Nacional (alíquotas fixas)</h3><div class="sub">percentual do faturamento de cada fonte; ajuste quando o contador informar a alíquota efetiva do mês</div><div class="frm">'
-   +pin('p_com',(c.aliq.com*100).toFixed(2),'DAS sobre comissão (%)')+pin('p_ap',(c.aliq.ap*100).toFixed(2),'DAS sobre aparelhos — faturamento (%)')+pin('p_chip',(c.aliq.chip*100).toFixed(2),'DAS sobre chip (%)')+pin('p_man',(c.aliq.man*100).toFixed(2),'DAS sobre outras receitas manuais (%)')+'</div></div>'
+  return '<div class="card"><h3>Impostos</h3><div class="sub">ISS sobre comissão e prestação de serviço; aparelho e chip pagam imposto de venda de produto sobre o <b>valor total vendido</b> (não só sobre a margem). Com o Simples ligado abaixo, as duas últimas alíquotas deixam de valer.</div><div class="frm">'
+   +pin('p_com',(c.aliq.com*100).toFixed(2),'ISS sobre comissão (%)')+pin('p_man',(c.aliq.man*100).toFixed(2),'ISS sobre prestação de serviço (%)')+pin('p_ap',(c.aliq.ap*100).toFixed(2),'Venda de aparelho — sobre o total vendido (%)')+pin('p_chip',(c.aliq.chip*100).toFixed(2),'Venda de chip — sobre o total vendido (%)')+'</div></div>'
+   +vSimples()
+   +'<div class="card" style="margin-top:12px"><h3>Custo fixo médio mensal (todas as lojas)</h3><div class="sub">uma média para tirar o DRE do zero; vale para todos os meses e pode ser trocada quando houver o custo real de cada loja. Substitui o valor da conta escolhida em todas as lojas.</div><div class="frm">'+pin('fx_v','', 'Valor mensal por loja (R$)','0.01')+'<label>Conta<select id="fx_c">'+MAN.filter(c=>grpOf(c)===4).map(c=>'<option value="'+c+'"'+(c==='4.05'?' selected':'')+'>'+c+'  '+esc(AC[c])+'</option>').join('')+'</select></label></div><div><button class="btn pri" id="btnFix">Aplicar a todas as lojas</button></div></div>'
    +'<div class="card" style="margin-top:12px"><h3>Estorno</h3><div class="sub">como não há extrato nem rebate, o estorno é estimado como percentual da receita bruta de cada loja</div><div class="frm">'+pin('p_est',(c.estorno*100).toFixed(2),'Estorno (% da receita bruta)')+'</div></div>'
    +'<div class="card" style="margin-top:12px"><h3>Margem estimada de aparelhos</h3><div class="sub">margem = maior valor entre (valor de venda × % da marca) e o mínimo por aparelho · pré-pago = Ativação Pré</div><div class="frm">'
    +pin('p_apple',(c.marca.APPLE*100).toFixed(2),'Apple (%)')+pin('p_moto',(c.marca.MOTOROLA*100).toFixed(2),'Motorola (%)')+pin('p_dem',(c.marca.DEMAIS*100).toFixed(2),'Samsung, Oppo e demais (%)')+pin('p_pre',(c.marca.PRE*100).toFixed(2),'Pré-pago, todas as marcas (%)')+pin('p_min',c.min,'Mínimo por aparelho (R$)','0.5')+'</div></div>'}
+/* taxa de cartão por parcelamento (editável) + base lida do Controle Celular */
+function vTaxa(){
+  const tot={};(DB.cart||[]).forEach(r=>{const o=tot[r[2]]||(tot[r[2]]=[0,0]);o[0]+=r[3];o[1]+=r[4]});
+  const pars=[...Array(24)].map((_,i)=>i+1);
+  let h='<div class="card" style="margin-top:12px"><h3>Taxa de cartão por parcelamento</h3><div class="sub">o painel lê no Controle Celular o <b>valor pago no cartão</b> e o <b>número de parcelas</b> de cada venda e aplica a taxa (%) da linha correspondente. Digite a taxa de cada parcelamento; vazio = 0%. Vale para todas as lojas e meses e entra na conta 3.03.</div>';
+  if(!(DB.cart||[]).length)h+='<div class="note">Esta base ainda não tem o detalhe de cartão: envie de novo a planilha do Controle Celular (em Base) para o painel ler Valor Cartão e Par.</div>';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="text-align:right;color:var(--mut)"><th style="text-align:left">Parcelas</th><th>Vendas na base</th><th>Valor no cartão</th><th>Taxa (%)</th></tr></thead><tbody style="text-align:right">'
+   +pars.map(n=>{const t=tot[n]||[0,0];return '<tr><td style="text-align:left">'+n+'x</td><td>'+nf0(t[0])+'</td><td>'+brl(t[1])+'</td><td><input type="number" step="0.01" min="0" class="tx_in" data-n="'+n+'" value="'+(DB.cfg.taxa[n]!=null?DB.cfg.taxa[n]:'')+'" placeholder="0" style="width:90px;text-align:right"></td></tr>'}).join('')+'</tbody></table></div>';
+  return h}
+/* lista de lançamentos cadastrados: editar valor ou excluir */
+function vLista(){
+  const it=DB.fixos.slice().sort((a,b)=>nb(a.l).localeCompare(nb(b.l))||a.c.localeCompare(b.c));
+  let h='<div class="card" style="margin-top:12px"><h3>Lançamentos cadastrados ('+it.length+')</h3><div class="sub">altere o valor ou exclua uma linha; o valor vale para todos os meses.</div>';
+  if(!it.length)return h+'<div class="empty">Nenhum lançamento ainda.</div></div>';
+  h+='<div style="max-height:420px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><tbody>'
+   +it.map(x=>'<tr><td>'+esc(lojaNome(nb(x.l)))+'</td><td>'+x.c+'  '+esc(AC[x.c]||'')+'</td><td style="text-align:right"><input type="number" step="0.01" class="ls_in" data-l="'+nb(x.l)+'" data-c="'+x.c+'" value="'+x.v+'" style="width:110px;text-align:right"></td><td><button class="btn" data-del="'+nb(x.l)+'|'+x.c+'" title="Excluir este lançamento">✕</button></td></tr>').join('')
+   +'</tbody></table></div><div style="margin-top:8px"><button class="btn" id="btnDelAll">Excluir todos os lançamentos</button></div></div>';
+  return h}
+function vSimples(){
+  const c=DB.cfg,lks=lojaKeys(),m=S.m;
+  let h='<div class="card" style="margin-top:12px"><h3>Simples Nacional — Anexo I (aparelho e chip)</h3><div class="sub">a alíquota efetiva muda conforme o faturamento dos últimos 12 meses de cada <b>razão social</b>. Informe a razão de cada loja (lojas com o mesmo nome somam o faturamento). Faixas: até 180 mil 4%, 360 mil 7,3%, 720 mil 9,5%, 1,8 mi 10,7%, 3,6 mi 14,3%, 4,8 mi 19%, com parcela a deduzir.</div>'
+   +'<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="p_simples"'+(c.simples?' checked':'')+'> Usar alíquota efetiva do Simples</label><div class="frm">'
+   +lks.map(k=>'<label>'+esc(lojaNome(k))+'<input type="text" class="rs_in" data-l="'+k+'" value="'+esc(DB.cfg.rs[k]||'')+'" placeholder="Razão social"></label>').join('')+'</div>';
+  if(c.simples&&m){const gs=[...new Set(lks.map(RSK))];
+    h+='<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px"><thead><tr style="text-align:right;color:var(--mut)"><th style="text-align:left">Razão social ('+ml(m)+')</th><th>Faturamento 12 meses</th><th>Alíquota efetiva</th></tr></thead><tbody style="text-align:right">'
+     +gs.map(g=>{const r=rbt12(g,m);return '<tr><td style="text-align:left">'+(esc(g)||'(todas as lojas)')+'</td><td>'+brl(r)+'</td><td>'+pc(aliqEfetiva(r),2)+'</td></tr>'}).join('')+'</tbody></table>'
+     +'<div class="note">Com menos de 12 meses de base, o faturamento é anualizado pela média dos meses disponíveis. Faturamento = aparelho vendido (valor total) + chip + comissão + serviços.</div>'}
+  return h+'</div>'}
 function vBas(){
   const ms=mesesList(),b=DB.base||{};
   const tab=ms.map(m=>{const lks=lojaKeys(),t=total(lks,m);return '<tr><td>'+ml(m)+'</td><td>'+nf0(t.nAp||0)+'</td><td>'+brl(t.fat||0)+'</td><td>'+brl(t.r103||0)+'</td><td>'+brl(t.r105||0)+'</td></tr>'}).join('');
@@ -351,7 +412,7 @@ function drawBar(){
   document.getElementById('bar').innerHTML=(S.view==='ano'?'':'<select id="selM">'+ms.map(m=>'<option value="'+m+'"'+(S.m===m?' selected':'')+'>'+ml(m)+'</option>').join('')+'</select>')+'<span class="sub">'+(DB.base&&DB.base.fim?'base até '+DB.base.fim.split('-').reverse().join('/'):'sem base')+'</span>';
   const T=[['mes','DRE do mês'],['ano','Evolução anual']];
   document.getElementById('tabs').innerHTML=T.map(t=>'<button data-v="'+t[0]+'" aria-pressed="'+(S.view===t[0])+'">'+t[1]+'</button>').join('');
-  document.getElementById('topsub').textContent='Prévia feita só com o Controle Celular · aparelho por margem estimada · estorno e imposto por parâmetros'}
+  document.getElementById('topsub').textContent='Comissão validada e margem de rebate do Validador · chip e aparelho vendido do Controle Celular · estorno e imposto por parâmetros'}
 function render(){drawBar();if(!VIEWS[S.view])S.view='mes';document.getElementById('view').innerHTML=VIEWS[S.view]()+'<div class="feedbar"><button class="btn" id="btnFeed">'+(S.feed?'▾ Ocultar':'▸ Mostrar')+' alimentação de dados</button><span class="sub">custos mensais, parâmetros de imposto/estorno e base do Controle Celular</span></div>'+(S.feed?vFeed():'');document.getElementById('saveBar').hidden=!dirty}
 function marcar(){dirty=true;document.getElementById('saveBar').hidden=false}
 async function salvar(){const b=document.getElementById('btnSave');b.disabled=true;b.textContent='Salvando…';
@@ -369,6 +430,9 @@ document.addEventListener('click',e=>{const gg=e.target.closest('[data-g]');if(g
   if(b.id==='btnSave'){salvar();return}
   if(b.id==='btnFeed'){S.feed=!S.feed;render();if(S.feed)document.getElementById('btnFeed').scrollIntoView({block:'start'});return}
   if(b.id==='btnMod'){baixarModelo();return}
+  if(b.id==='btnFix'){const v=parseFloat(document.getElementById('fx_v').value),c=document.getElementById('fx_c').value;if(!isFinite(v)||v<0){alert('Digite o valor mensal por loja.');return}lojaKeys().forEach(k=>setLanc(k,null,c,v));marcar();render();return}
+  if(b.dataset&&b.dataset.del){const [lk,c]=b.dataset.del.split('|');setLanc(lk,null,c,'');marcar();render();return}
+  if(b.id==='btnDelAll'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Clique de novo para confirmar a exclusão de TODOS';return}DB.fixos=[];DB.lanc=[];reindex();MEMO={};marcar();render();return}
   if(b.id==='btnApl'){aplicarLanc(window.__PL);window.__PL=null;marcar();render();return}});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='selM'){S.m=t.value;render();return}
@@ -377,7 +441,10 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='basFile'){const fs=[...t.files].sort((a,b)=>a.name.localeCompare(b.name));if(fs.length)importarBase(fs);return}
   if(t.id==='lanFile'){const f=t.files[0];if(!f)return;try{const p=parseLanc(new Uint8Array(await f.arrayBuffer()),f.name);window.__PL=p;const ms=[...new Set(p.itens.map(x=>x.m))].sort().map(ml).join(', ');
       setMsg('lanMsg','<b>'+p.itens.length+'</b> linhas lidas'+(p.itens.every(x=>x.m==='0000-00')?' (valores mensais fixos)':' (referência: <b>'+ms+'</b>)')+' prontas'+(p.pulou?' ('+p.pulou+' linhas de receita ignoradas)':'')+'. <button class="btn pri" id="btnApl">Aplicar</button> (substitui todos os custos mensais atuais)')}catch(er){setMsg('lanMsg',esc(er.message||er),true)}return}
-  if(t.dataset&&t.dataset.c){setLanc(t.dataset.l,null,t.dataset.c,t.value===''?'':+t.value);marcar();return}
+  if(t.classList&&t.classList.contains('tx_in')){const v=t.value===''?null:+t.value;if(v==null)delete DB.cfg.taxa[t.dataset.n];else if(isFinite(v)&&v>=0)DB.cfg.taxa[t.dataset.n]=v;MEMO={};marcar();return}
+  if(t.dataset&&t.dataset.c){setLanc(t.dataset.l,null,t.dataset.c,t.value===''?'':+t.value);marcar();if(t.classList.contains('ls_in'))render();return}
+  if(t.id==='p_simples'){DB.cfg.simples=t.checked;MEMO={};marcar();render();return}
+  if(t.classList&&t.classList.contains('rs_in')){DB.cfg.rs[t.dataset.l]=t.value;MEMO={};marcar();return}
   const P={p_com:v=>DB.cfg.aliq.com=v/100,p_ap:v=>DB.cfg.aliq.ap=v/100,p_chip:v=>DB.cfg.aliq.chip=v/100,p_man:v=>DB.cfg.aliq.man=v/100,p_est:v=>DB.cfg.estorno=v/100,p_apple:v=>DB.cfg.marca.APPLE=v/100,p_moto:v=>DB.cfg.marca.MOTOROLA=v/100,p_dem:v=>DB.cfg.marca.DEMAIS=v/100,p_pre:v=>DB.cfg.marca.PRE=v/100,p_min:v=>DB.cfg.min=v};
   if(P[t.id]){const v=+t.value;if(isFinite(v)&&v>=0){P[t.id](v);MEMO={};marcar()}}});
 reindex();S.m=mesesList().filter(m=>DB.com.some(r=>r[0].slice(0,7)===m)).pop()||mesesList().pop()||null;
