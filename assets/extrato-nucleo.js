@@ -147,6 +147,27 @@ function rotuloLojas(lojas, cods) {
   });
   return out;
 }
-window.ExtratoNucleo = { lerExtrato, agregar, unir, simular, classificar, rotuloLojas, motivoEstorno, CLS, FATORES, parseCSV };
+/* extrato de comissão em Excel -> texto CSV (mesmo formato do arquivo da Claro: ';' e vírgula decimal; franquia com ponto).
+   `m` = matriz (1ª linha = cabeçalho). Devolve null se não for extrato de comissão. Datas em número de série viram AAAA-MM-DD. */
+function extratoXlsxParaCsv(m, SSF) {
+  const nz = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  if (!m || !m.length) return null;
+  const H = (m[0] || []).map(nz); if (H.indexOf('VALIDO_COMISSAO') < 0 || H.indexOf('VALOR_COMISSAO') < 0) return null;
+  const pt = h => /^VALOR_|^FRANQUIA_/.test(h) && !/^VALOR_FRANQUIA$|^FRANQUIA_ANTERIOR$/.test(h);   // decimais com vírgula (franquia fica com ponto)
+  const dt = h => /^DATA_|^DAT_/.test(h);
+  const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const f2 = n => String(Math.round(n * 1e6) / 1e6);
+  const linhas = [(m[0] || []).map(esc).join(';')];
+  for (let i = 1; i < m.length; i++) {
+    const r = m[i]; if (!r || !r.some(c => c != null && c !== '')) continue;
+    linhas.push(H.map((h, j) => { let v = r[j]; if (v == null) return esc('');
+      if (typeof v === 'number') { if (dt(h) && SSF) { const o = SSF.parse_date_code(v); v = o ? o.y + '-' + ('0' + o.m).slice(-2) + '-' + ('0' + o.d).slice(-2) : ''; } else v = f2(v); }
+      v = String(v); if (pt(h) && /^-?\d+(\.\d+)?$/.test(v)) v = v.replace('.', ',');
+      else if (typeof r[j] === 'number' && pt(h)) v = v.replace('.', ',');
+      return esc(v); }).join(';'));
+  }
+  return linhas.join('\n');
+}
+window.ExtratoNucleo = { extratoXlsxParaCsv, lerExtrato, agregar, unir, simular, classificar, rotuloLojas, motivoEstorno, CLS, FATORES, parseCSV };
 if (typeof module !== 'undefined') module.exports = window.ExtratoNucleo;
 })();

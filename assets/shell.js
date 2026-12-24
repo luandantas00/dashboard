@@ -314,7 +314,7 @@ const SEM_ROLAGEM_JS = `(function(){
   function rotular(t){var hs=[];var hr=t.querySelectorAll('thead tr');if(hr.length){var ths=hr[hr.length-1].children;for(var i=0;i<ths.length;i++){var n=+ths[i].getAttribute('colspan')||1;for(var k=0;k<n;k++)hs.push(ths[i].textContent.trim());}}
     t.querySelectorAll('tbody tr').forEach(function(tr){var c=0;for(var j=0;j<tr.children.length;j++){var td=tr.children[j];td.setAttribute('data-l',hs[c]||'');c+=(+td.getAttribute('colspan')||1);}});}
   function ajusta(){document.querySelectorAll('table').forEach(function(t){var w=dono(t);if(!w)return;t.classList.remove('vira-cartao','compacta');
-      w.style.setProperty('min-width','0','important');w.style.setProperty('max-width','100%','important');var ok=!estoura(w);w.style.setProperty('overflow','visible','important');if(ok)return;t.classList.add('compacta');if(!estoura(w))return;rotular(t);t.classList.add('vira-cartao');});}
+      w.style.setProperty('min-width','0','important');w.style.setProperty('max-width','100%','important');var ok=!estoura(w);w.style.setProperty('overflow','visible','important');w.style.setProperty('max-height','none','important');if(ok)return;t.classList.add('compacta');if(!estoura(w))return;rotular(t);t.classList.add('vira-cartao');});}
   function agenda(){cancelAnimationFrame(raf);raf=requestAnimationFrame(ajusta);}
   new MutationObserver(agenda).observe(document.body,{childList:true,subtree:true,characterData:true});
   window.addEventListener('resize',agenda);agenda();
@@ -1160,7 +1160,7 @@ function abrirDados() {
     <div class="cartao"><header><h2>Extrato de comissão da Claro (.csv)</h2><span>Alimenta "Extrato Claro" em Indicadores Gerenciais (leitura direta, sem o Validador)</span></header>
     <div class="corpo">
       <div class="solta"><b>Escolha os arquivos do extrato (pode marcar vários de uma vez)</b><br><span class="nota">Entram só as linhas com VALIDO_COMISSAO = t, ou seja, o que a Claro aplicou: vendas pagas, serviços, estornos debitados e devoluções de estorno. Linhas a debitar no futuro ficam de fora. Reenviar o mesmo arquivo não duplica nada. O extrato de rebate não é lido aqui.</span><br>
-      <input type="file" id="arqExtrato" accept=".csv,text/csv" multiple></div>
+      <input type="file" id="arqExtrato" accept=".csv,text/csv,.xlsx,.xls,.xlsm" multiple></div>
       <p class="msg" id="exMsg" role="status"></p>
     </div></div>
     <div class="cartao"><header><h2>Refazer os recortes por loja</h2><span>Use depois de cadastrar uma loja nova ou mudar os nomes (apelidos) de uma loja</span></header>
@@ -1209,7 +1209,13 @@ async function enviarExtrato(files) {
     const porMes = {}; const falhas = []; let lidas = 0, ign = 0;
     for (const f of files) {
       m.textContent = 'Lendo ' + f.name + '…';
-      const r = EN.lerExtrato(await f.text());
+      let txt;
+      if (/\.(xlsx|xlsm|xls)$/i.test(f.name)) {   // extrato em Excel: acha a aba com VALIDO_COMISSAO e converte para o texto do CSV da Claro
+        await carregarXLSX(); const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); txt = null;
+        for (const sn of wb.SheetNames) { const mt = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: false }); txt = EN.extratoXlsxParaCsv(mt, XLSX.SSF); if (txt) break; }
+        if (!txt) { falhas.push(f.name); continue; }
+      } else txt = await f.text();
+      const r = EN.lerExtrato(txt);
       if (!r) { falhas.push(f.name); continue; }
       lidas += r.linhas.length; ign += r.ignoradas;
       for (const l of r.linhas) (porMes[l[5]] = porMes[l[5]] || []).push(l);
