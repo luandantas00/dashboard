@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("painel_tema")||"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
-<link rel="stylesheet" href="assets/shell.css?v=16">
+<link rel="stylesheet" href="assets/shell.css?v=20">
+<link rel="stylesheet" href="assets/tema/harmonia.css?v=2">
 </head>
 <body>
 
@@ -85,16 +86,21 @@
       </div>
     </div>
   </header>
+  <!-- celular: faixa de subitens do módulo aberto (só aparece até 700px; no PC os subitens ficam no menu lateral) -->
+  <nav id="subBarra" class="sub-barra" aria-label="Seções do módulo" hidden></nav>
   <div class="corpo-app">
     <aside id="menu" class="menu" aria-label="Menu">
       <div id="empBox" class="emp-box" hidden></div>
       <div class="menu-rot">Menu</div>
       <nav id="abas" class="abas" aria-label="Seções"></nav>
       <div id="menuUser" class="menu-user"></div>
+      <div class="menu-acoes"><button class="btn mini" data-ir="conta">Minha conta</button><button class="btn mini" data-ir="sair">Sair</button></div>
     </aside>
     <div id="menuVeu" class="veu" hidden></div>
     <section id="palco" class="palco"></section>
   </div>
+  <!-- celular: barra de atalhos embaixo (4 módulos + "Mais", que abre o menu completo) -->
+  <nav id="barraInf" class="barra-inf" aria-label="Atalhos"></nav>
 </div>
 
 <dialog id="dlgConta">
@@ -131,8 +137,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="assets/comissao-nucleo.js?v=5"></script>
+<script src="assets/extrato-nucleo.js?v=1"></script>
 <script src="assets/modelos.js?v=2"></script>
-<script src="assets/shell.js?v=26"></script>
+<script src="assets/shell.js?v=29"></script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-olho]');if(!b)return;var i=b.parentNode.querySelector('input');if(i){i.type=i.type==='password'?'text':'password';}});</script>
 </body>
 </html>
