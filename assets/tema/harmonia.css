@@ -1,0 +1,54 @@
+/* ==========================================================================
+   HARMONIA — paleta e acabamento ÚNICOS do painel (menu, topo e todos os módulos)
+   Carregado pelo index.html (casca) e injetado por montarDoc() em cada módulo, depois do CSS do próprio módulo.
+   Para mudar a cor do painel inteiro: troque só --h-acc / --h-acc2 / --h-tint / --h-text / --h-glow nos dois blocos abaixo.
+   Cada módulo tem nomes de variável próprios (--bg/--ground, --surface/--card, --accent/--brand...): o bloco "apelidos"
+   liga todos eles a essa paleta. Cores de dado (gráficos, bom/ruim/atenção) NÃO são mexidas.
+   ========================================================================== */
+html:root[data-theme="dark"]{
+  color-scheme:dark;
+  --h-bg:#0C0E13; --h-surface:#151821; --h-surface2:#1B1F2A; --h-raise:#202533; --h-ink:#ECEFF4; --h-ink2:#B9C0CD; --h-muted:#8791A3;
+  --h-line:#272C3A; --h-line2:#1E2330;
+  --h-acc:#FF4A58; --h-acc2:#E3000F; --h-accink:#FFFFFF; --h-tint:rgba(255,74,88,.14); --h-text:#FFD1D5; --h-glow:rgba(255,74,88,.42);
+  --h-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -26px rgba(0,0,0,.95);
+  --h-body:radial-gradient(1000px 520px at 8% -14%,rgba(255,74,88,.10),transparent 62%),radial-gradient(900px 520px at 104% -6%,rgba(99,102,241,.09),transparent 60%),#0C0E13;
+}
+html:root[data-theme="light"]{
+  color-scheme:light;
+  --h-bg:#F4F5F8; --h-surface:#FFFFFF; --h-surface2:#F8F9FB; --h-raise:#FFFFFF; --h-ink:#14161C; --h-ink2:#454C59; --h-muted:#6B7385;
+  --h-line:#E2E5EC; --h-line2:#EDEFF4;
+  --h-acc:#E3000F; --h-acc2:#B9000C; --h-accink:#FFFFFF; --h-tint:rgba(227,0,15,.075); --h-text:#A8000B; --h-glow:rgba(227,0,15,.30);
+  --h-shadow:0 1px 2px rgba(20,25,40,.05),0 14px 32px -22px rgba(20,25,40,.30);
+  --h-body:radial-gradient(1000px 520px at 8% -14%,rgba(227,0,15,.06),transparent 62%),radial-gradient(900px 520px at 104% -6%,rgba(99,102,241,.06),transparent 60%),#F4F5F8;
+}
+
+/* apelidos: casca (--t-*, --brand...) e módulos (cada um com seus nomes) apontam para a paleta única */
+html:root[data-theme]{
+  --bg:var(--h-bg); --ground:var(--h-bg);
+  --surface:var(--h-surface); --card:var(--h-surface); --raise:var(--h-raise);
+  --surface2:var(--h-surface2); --surface-2:var(--h-surface2); --card2:var(--h-surface2); --soft:var(--h-surface2); --sub:var(--h-surface2);
+  --ink:var(--h-ink); --fg:var(--h-ink); --ink2:var(--h-ink2); --ink-2:var(--h-ink2); --muted:var(--h-muted); --mut:var(--h-muted);
+  --line:var(--h-line); --hair:var(--h-line); --hair-2:var(--h-line2); --grid:var(--h-line2);
+  --brand:var(--h-acc); --accent:var(--h-acc); --red:var(--h-acc); --focus:var(--h-acc); --ac:var(--h-acc); --ac2:var(--h-acc2);
+  --accent-ink:var(--h-accink); --accent-fg:var(--h-accink); --red-ink:var(--h-accink); --accent-soft:var(--h-tint); --red-soft:var(--h-tint);
+  --shadow:var(--h-shadow);
+  --t-acc:var(--h-acc); --t-acc2:var(--h-acc2); --t-ink:var(--h-accink); --t-tint:var(--h-tint); --t-text:var(--h-text); --t-glow:var(--h-glow);
+  --t-gb:var(--h-line); --t-body:var(--h-body); --t-nav:color-mix(in srgb,var(--h-surface) 88%,transparent);
+  --t-gl1:var(--h-surface); --t-gl2:var(--h-surface2); --t-gs:var(--h-shadow); --t-btn:var(--h-surface);
+  --glass:linear-gradient(180deg,var(--h-surface),var(--h-surface2));
+}
+html[data-theme] body{background:var(--h-body)!important;background-attachment:fixed!important}
+
+/* acabamento: botões, foco, entrada suave e cartões que reagem ao mouse */
+html[data-theme] .btn.principal,html[data-theme] .btn.primary,html[data-theme] button.b.pri,html[data-theme] .btn.pri,html[data-theme] button.principal{
+  background:linear-gradient(135deg,var(--h-acc),var(--h-acc2))!important;color:var(--h-accink)!important;border-color:transparent!important;box-shadow:0 8px 20px -10px var(--h-glow)}
+html[data-theme] .btn.principal:hover,html[data-theme] .btn.primary:hover,html[data-theme] button.b.pri:hover{box-shadow:0 0 0 3px var(--h-tint),0 12px 26px -10px var(--h-glow)!important}
+html[data-theme] :focus-visible{outline:2px solid var(--h-acc);outline-offset:2px}
+html[data-theme] ::selection{background:var(--h-tint)}
+@keyframes h-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html[data-theme] body{animation:h-entra .4s cubic-bezier(.2,.7,.2,1) backwards}
+html[data-theme] .kpi,html[data-theme] .kpis>*,html[data-theme] .cards>.card,html[data-theme] .mdk>*{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+html[data-theme] .kpi:hover,html[data-theme] .kpis>*:hover,html[data-theme] .cards>.card:hover,html[data-theme] .mdk>*:hover{transform:translateY(-2px);box-shadow:0 14px 28px -18px var(--h-glow);border-color:var(--h-glow)}
+html[data-theme] table tbody tr{transition:background-color .15s ease}
+html[data-theme] table tbody tr:hover{background:var(--h-tint)}
+@media (prefers-reduced-motion:reduce){html[data-theme] *{animation:none!important;transition:none!important}}

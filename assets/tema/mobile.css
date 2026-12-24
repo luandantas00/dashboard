@@ -1,0 +1,54 @@
+/* ==========================================================================================================
+   MOBILE v4 — injetado em TODOS os módulos (iframe) por montarDoc, só vale até 700px de largura.
+   Ideia: cara de aplicativo — cartões em coluna, números grandes, destaque escuro no 1º indicador,
+   filtros que rolam de lado, campos grandes (16px evita o zoom do iPhone), toques de 44px.
+   No computador este arquivo não muda nada. Tabelas largas já viram cartões pelo SEM_ROLAGEM_CSS do shell.
+   Para mexer no visual do celular de todos os módulos de uma vez: é aqui.
+   ========================================================================================================== */
+@media(max-width:700px){
+  html body{font-size:15px;-webkit-text-size-adjust:100%;overflow-x:hidden}
+  html body .wrap,html body .pagina,html body .container,html body main{padding-left:12px!important;padding-right:12px!important;max-width:100%!important}
+
+  /* campos e botões com tamanho de toque */
+  html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea{font-size:16px!important;min-height:44px;border-radius:12px;max-width:100%}
+  html body button,html body .btn,html body .chip,html body .seg button{min-height:40px}
+  html body input[type=file]{width:100%;font-size:14px!important;min-height:0}
+  html body input[type=file]::file-selector-button{padding:10px 14px;border-radius:10px;margin-right:10px;border:1px solid var(--line,#ccc);background:var(--card2,#f3f4f6);color:inherit}
+
+  /* cartões mais leves */
+  html body .card,html body .panel,html body .cartao,html body .gbox{border-radius:18px!important;padding:14px!important;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 24px -20px rgba(0,0,0,.35)}
+  html body h2{font-size:19px;letter-spacing:-.01em}html body h3{font-size:16px}
+
+  /* indicadores: 2 colunas; o primeiro ocupa a linha toda como cartão escuro de destaque */
+  html body .grid.g3,html body .grid.g4,html body .grid.g6,html body .grid.g2e,html body .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  html body .grid.g2,html body .grid.g2e{grid-template-columns:minmax(0,1fr)!important}
+  html body .grid.g3>.kpi:first-child,html body .grid.g4>.kpi:first-child,html body .kpis>:first-child{grid-column:1/-1;background:linear-gradient(145deg,#1E2230,#0E1017)!important;border:0!important;color:#fff;box-shadow:0 18px 32px -20px rgba(0,0,0,.7)!important}
+  html body .grid.g3>.kpi:first-child .l,html body .grid.g4>.kpi:first-child .l,html body .kpis>:first-child .l{color:rgba(255,255,255,.62)!important}
+  html body .grid.g3>.kpi:first-child .v,html body .grid.g4>.kpi:first-child .v,html body .kpis>:first-child .v{color:#fff!important;font-size:34px!important}
+  html body .grid.g3>.kpi:first-child .s,html body .grid.g4>.kpi:first-child .s,html body .kpis>:first-child .s,html body .grid.g3>.kpi:first-child .tri,html body .grid.g4>.kpi:first-child .tri{color:rgba(255,255,255,.78)!important}
+  html body .kpi .v{font-size:22px!important}
+  html body .kpi .l{font-size:10.5px!important}
+  html body .kpi .s{font-size:11.5px!important}
+  html body .tri{gap:3px 8px!important;font-size:11px!important}
+
+  /* filtros e seletores: uma linha que rola de lado (como os meses do exemplo); nada quebra em várias linhas */
+  html body .xrow>select{flex:1 1 44%;min-width:0}
+  html body .chips,html body .seg{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;padding-bottom:2px}
+  html body .chips::-webkit-scrollbar,html body .seg::-webkit-scrollbar{display:none}
+  html body .chips>*,html body .seg>*{flex:none}
+  html body .seg{display:flex;width:100%}
+  html body .seg button{flex:1 0 auto;white-space:nowrap}
+
+  /* legendas e faixas de comparação ocupam a largura toda */
+  html body .xcmp{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 10px!important}
+  html body .leg{display:flex;flex-wrap:wrap;gap:6px 12px}
+  html body .note{font-size:12.5px}
+
+  /* gráficos: largura total e texto legível */
+  html body .chartbox,html body svg{max-width:100%}
+  html body table{font-size:13px}
+  html body .hm{font-size:11px;overflow-x:auto}
+}
+@media(max-width:380px){
+  html body .grid.g3,html body .grid.g4,html body .grid.g6,html body .grid.g2e,html body .kpis{grid-template-columns:minmax(0,1fr)!important}
+}
