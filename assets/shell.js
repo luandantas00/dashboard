@@ -16,13 +16,14 @@ const ABAS = [
   { id: 'receita',   nome: 'Receita',         papeis: ['dono', 'admin'] },
   { id: 'gerencial', nome: 'Indicadores Gerenciais', papeis: ['dono', 'admin'] },
   { id: 'dre', nome: 'DRE (prévia)', papeis: ['dono', 'admin'] },
+  { id: 'validador', nome: 'Validador de Comissão', papeis: ['dono', 'admin'] },
   { id: 'comissao',  nome: 'Comissão e Meta', papeis: ['dono', 'admin', 'gerente'] },
   { id: 'classif',   nome: 'Classificação',   papeis: ['dono', 'admin'] },
   { id: 'simulador', nome: 'Simulador AA',    papeis: ['dono', 'admin'] },
   { id: 'cadastros', nome: 'Cadastros',       papeis: ['dono', 'admin', 'gerente'] },
   { id: 'dados',     nome: 'Importar dados',  papeis: ['dono', 'admin'] }
 ];
-const ICONES = {'dre': '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>', 'gerencial': '<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5z"/>', 'classif': '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>', 'empresas': '<path d="M4 21V7l8-4 8 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/>', 'ritmo': '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'meta': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', 'aparelhos': '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', 'receita': '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'simulador': '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>', 'comissao': '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>', 'cadastros': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.7 3 2.4 3.5 5.2"/>', 'dados': '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'};
+const ICONES = {'validador': '<path d="M9 12l2 2 4-4"/><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>', 'dre': '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>', 'gerencial': '<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5z"/>', 'classif': '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>', 'empresas': '<path d="M4 21V7l8-4 8 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/>', 'ritmo': '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'meta': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', 'aparelhos': '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', 'receita': '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'simulador': '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>', 'comissao': '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>', 'cadastros': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.7 3 2.4 3.5 5.2"/>', 'dados': '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'};
 const icoSvg = id => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES[id] || '') + '</svg>';
 const PODE_CRIAR = { dono: ['admin', 'gerente', 'vendedor'], admin: ['admin', 'gerente', 'vendedor'], gerente: ['vendedor'] };
 
@@ -119,6 +120,8 @@ async function entrarNoApp() {
 }
 async function carregarEmpresa() {
   const eid = empId();
+  if (S.mobile == null) S.mobile = await texto('assets/tema/mobile.css').catch(() => '');   // visual do celular, injetado em todos os módulos (só vale até 700px)
+  if (S.harmonia == null) S.harmonia = await texto('assets/tema/harmonia.css').catch(() => '');   // paleta única, injetada em todos os módulos
   S.titulo = 'Painel Comercial'; S.lojas = []; S.diasUteis = {};
   if (eid) {
     const [lj, cf, du] = await Promise.all([
@@ -154,14 +157,21 @@ function pintarTopo() {
     eb.hidden = false;
     eb.innerHTML = `<label for="selEmp">Empresa</label><select id="selEmp">${S.empresas.map(x => `<option value="${x.id}"${S.empresa && x.id === S.empresa.id ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>`;
   } else { eb.hidden = true; eb.innerHTML = ''; }
-  const GRP = { empresas: 'Plataforma', ritmo: 'Acompanhamento', meta: 'Acompanhamento', aparelhos: 'Acompanhamento', receita: 'Acompanhamento', gerencial: 'Acompanhamento', dre: 'Acompanhamento', comissao: 'Acompanhamento', classif: 'Acompanhamento', simulador: 'Acompanhamento', cadastros: 'Gestão', dados: 'Gestão' };
+  const GRP = { empresas: 'Plataforma', ritmo: 'Acompanhamento', meta: 'Acompanhamento', aparelhos: 'Acompanhamento', receita: 'Acompanhamento', gerencial: 'Acompanhamento', dre: 'Acompanhamento', validador: 'Acompanhamento', comissao: 'Acompanhamento', classif: 'Acompanhamento', simulador: 'Acompanhamento', cadastros: 'Gestão', dados: 'Gestão' };
   let grpAnt = '';
   $('#abas').innerHTML = abasVisiveis().map(a => { const g = GRP[a.id] || ''; const cab = (g && g !== grpAnt) ? `<div class="menu-grp">${g}</div>` : ''; grpAnt = g || grpAnt; return cab + `<button class="aba" data-aba="${a.id}"><span class="ico">${icoSvg(a.id)}</span><span class="rot">${esc(a.nome)}</span></button>`; }).join('');
   if (gestao() && S.empresa !== undefined && empId()) $('#abas').insertAdjacentHTML('beforeend', `<button class="aba" data-acao="dias"><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="rot">Dias úteis</span></button>`);
   const nm = S.me.nome || S.me.email || '', ini = nm.replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('') || '?';
+  pintarBarraInf();
   $('#menuUser').innerHTML = `<span class="av">${esc(ini)}</span><span class="mu-t"><b>${esc(nm)}</b><small>${esc(ROTULO[S.me.papel] + (S.me.loja ? ' · ' + S.me.loja.nome : ''))}</small></span>`;
 }
-$('#abas').addEventListener('click', e => { const b = e.target.closest('.aba'); if (!b) return; fecharMenu(); if (b.dataset.acao === 'dias') return abrirDias(); irPara(b.dataset.aba); });
+$('#abas').addEventListener('click', e => {
+  const sb2 = e.target.closest('.sub'); if (sb2) { fecharMenu(); return irSub(+sb2.dataset.i); }
+  const b = e.target.closest('.aba'); if (!b) return;
+  if (b.dataset.acao === 'dias') { fecharMenu(); return abrirDias(); }
+  if (b.dataset.aba === S.aba && b.classList.contains('tem-subs')) { S.subsFechado = !S.subsFechado; return pintarSubs(); }   // clicar no módulo aberto recolhe/expande os subitens
+  fecharMenu(); irPara(b.dataset.aba);
+});
 $('#empBox').addEventListener('change', e => { if (e.target.id === 'selEmp') { fecharMenu(); trocarEmpresa(e.target.value); } });
 function fecharMenu() { $('#menu').classList.remove('aberto'); $('#menuVeu').hidden = true; }
 $('#btnMenu').addEventListener('click', () => { const a = $('#menu').classList.toggle('aberto'); $('#menuVeu').hidden = !a; });
@@ -210,9 +220,13 @@ $('#formConta').addEventListener('submit', async (e) => {
 
 /* ====================== navegação ====================== */
 function irPara(id) {
+  if (S._unligSub) { S._unligSub(); S._unligSub = null; }
+  if (id !== S.aba) { S.subsFechado = false; S.subs = []; }
+  pintarSubs();
   S.aba = id; location.hash = '#/' + id;
   document.querySelectorAll('.aba').forEach(b => b.toggleAttribute('aria-current', b.dataset.aba === id));
   document.querySelectorAll('.aba').forEach(b => { if (b.dataset.aba === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  pintarBarraInf(); pintarSubBarra();
   { const ab = ABAS.find(x => x.id === id), cr = $('#crumb'); if (cr) cr.textContent = ab ? ab.nome : ''; }
   const p = $('#palco'); p.innerHTML = '';
   if (S._cadH) { p.removeEventListener('click', S._cadH); S._cadH = null; }
@@ -223,6 +237,7 @@ function irPara(id) {
   if (id === 'receita') return abrirReceita();
   if (id === 'gerencial') return abrirGerencial();
   if (id === 'dre') return abrirDre();
+  if (id === 'validador') return abrirValidador();
   if (id === 'comissao') return abrirComissao();
   if (id === 'classif') return abrirClassif();
   if (id === 'simulador') return abrirSimulador();
@@ -273,10 +288,11 @@ function montarDoc(html, prelude, css) {
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">' +
     '<script>try{document.documentElement.setAttribute("data-theme",parent.document.documentElement.getAttribute("data-theme")||"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}<\/script>' +
-    '<style>' + css + SEM_ROLAGEM_CSS + '</style><script>' + prelude + '<\/script></head><body>' + corpo + '<script>' + SEM_ROLAGEM_JS + '<\/script></body></html>';
+    '<style>' + css + (S.harmonia || '') + (S.mobile || '') + SEM_ROLAGEM_CSS + '</style><script>' + prelude + '<\/script></head><body>' + corpo + '<script>' + SEM_ROLAGEM_JS + '<\/script></body></html>';
 }
 /* nenhuma rolagem para o lado dentro dos painéis: tabela larga primeiro se compacta, depois vira cartões */
 const SEM_ROLAGEM_CSS = `
+[data-sub-nav]{display:none!important}
 html body .tabs,html body .rolo,html body .radios,html body .jump,html body .frow{flex-wrap:wrap!important;overflow:visible!important;max-width:100%!important}
 html body .radios>*,html body .rolo>*{max-width:100%!important;min-width:0!important}
 html body .chartbox{overflow:visible!important;max-width:100%}
@@ -308,8 +324,105 @@ function colocarIframe(doc) {
   const f = document.createElement('iframe');
   f.setAttribute('title', 'Painel'); f.srcdoc = doc;
   $('#palco').innerHTML = ''; $('#palco').appendChild(f);
-  f.addEventListener('load', () => ligarAltura(f));
+  f.addEventListener('load', () => { ligarAltura(f); ligarSubitens(f); });
 }
+
+/* ====================== subitens do menu ======================
+   Cada app marca com data-sub-nav a barra de abas que antes aparecia dentro dele; o shell lê os botões dessa barra,
+   mostra como subitens logo abaixo do módulo no menu e, ao clicar, aciona o botão original (que fica escondido pelo CSS).
+   Atributos opcionais da barra: data-sub-antes="<seletor do botão que precisa estar ativo/clicado primeiro>" e
+   data-sub-acao (botões que só levam até um ponto da página, nunca aparecem como ativos) e
+   data-sub-filho (subitem recuado, só aparece enquanto o botão de data-sub-antes estiver ativo).
+   Para ter subitens num app novo: basta marcar a barra com data-sub-nav. */
+const subAtivo = b => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true';
+function lerSubitens(d) {
+  const out = [];
+  d.querySelectorAll('[data-sub-nav]').forEach(bar => {
+    if (bar.closest('[hidden]')) return;
+    const acao = bar.hasAttribute('data-sub-acao'), antes = bar.dataset.subAntes ? d.querySelector(bar.dataset.subAntes) : null, filho = bar.hasAttribute('data-sub-filho');
+    if (filho && !(antes && subAtivo(antes))) return;
+    bar.querySelectorAll('button').forEach(b => {
+      const nome = (b.textContent || '').trim(); if (!nome || b.hidden || b.disabled) return;
+      out.push({ b, nome, filho, antes, ativo: !acao && subAtivo(b) });
+    });
+  });
+  return out;
+}
+
+/* ====================== celular: barra inferior e faixa de subitens ======================
+   Só aparecem até 700px (CSS). Atalhos fixos: BARRA_FIXOS (os que o perfil não enxerga são trocados pelos próximos
+   módulos visíveis); o 5º botão "Mais" abre o menu lateral completo. Para trocar os atalhos, edite BARRA_FIXOS. */
+const BARRA_FIXOS = ['ritmo', 'receita', 'comissao', 'gerencial'];
+const BARRA_ROT = { ritmo: 'Ritmo', meta: 'Meta', aparelhos: 'Aparelhos', receita: 'Receita', gerencial: 'Gerenciais', dre: 'DRE', validador: 'Validador', comissao: 'Comissão', classif: 'Classif.', simulador: 'Simulador', cadastros: 'Cadastros', dados: 'Dados', empresas: 'Empresas' };
+function pintarBarraInf() {
+  const bar = $('#barraInf'); if (!bar) return;
+  const vis = abasVisiveis().map(a => a.id);
+  const ids = BARRA_FIXOS.filter(x => vis.includes(x));
+  vis.forEach(x => { if (ids.length < 4 && !ids.includes(x)) ids.push(x); });
+  bar.innerHTML = ids.map(id => `<button class="bi" data-aba="${id}"${id === S.aba ? ' aria-current="page"' : ''}><span class="bi-ico">${icoSvg(id)}</span><span class="bi-rot">${esc(BARRA_ROT[id] || id)}</span></button>`).join('') +
+    `<button class="bi" data-mais="1"${S.aba && !ids.includes(S.aba) ? ' aria-current="page"' : ''}><span class="bi-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span><span class="bi-rot">Mais</span></button>`;
+  bar.dataset.ids = ids.join(',');
+}
+$('#barraInf').addEventListener('click', e => {
+  const b = e.target.closest('.bi'); if (!b) return;
+  if (b.dataset.mais) { $('#menu').classList.add('aberto'); $('#menuVeu').hidden = false; return; }
+  if (b.dataset.aba === S.aba) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  fecharMenu(); irPara(b.dataset.aba);
+});
+$('#subBarra').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (b) irSub(+b.dataset.i);
+});
+document.querySelector('.menu-acoes').addEventListener('click', e => {
+  const b = e.target.closest('[data-ir]'); if (!b) return; fecharMenu();
+  $(b.dataset.ir === 'conta' ? '#btnConta' : '#btnSair').click();
+});
+function pintarSubBarra() {
+  const sb = $('#subBarra'); if (!sb) return;
+  const it = S.subs || [];
+  if (!it.length) { sb.hidden = true; sb.innerHTML = ''; return; }
+  sb.hidden = false;
+  const filhoAtivo = it.some(x => x.filho && x.ativo);
+  sb.innerHTML = it.map((x, i) => `<button data-i="${i}"${x.filho ? ' class="filho"' : (filhoAtivo && x.ativo ? ' class="pai"' : '')}${x.ativo ? ' aria-current="true"' : ''}>${esc(x.nome)}</button>`).join('');
+  const at = sb.querySelector('[aria-current]'); if (at) at.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const t = document.querySelector('.topo'); if (t) document.documentElement.style.setProperty('--topoH', t.offsetHeight + 'px');
+}
+function pintarSubs() {
+  pintarSubBarra(); pintarBarraInf();
+  document.querySelectorAll('#abas .subs').forEach(x => x.remove());
+  document.querySelectorAll('#abas .aba').forEach(x => { x.classList.remove('tem-subs'); x.removeAttribute('aria-expanded'); });
+  const it = S.subs || [], mod = document.querySelector('#abas .aba[data-aba="' + S.aba + '"]');
+  if (!mod || !it.length) return;
+  mod.classList.add('tem-subs'); mod.setAttribute('aria-expanded', String(!S.subsFechado));
+  if (S.subsFechado) return;
+  mod.insertAdjacentHTML('afterend', '<div class="subs" role="group" aria-label="Seções de ' + esc(mod.textContent) + '">' +
+    it.map((x, i) => `<button class="sub${x.filho ? ' filho' : ''}" data-i="${i}"${x.ativo ? ' aria-current="true"' : ''}><span>${esc(x.nome)}</span></button>`).join('') + '</div>');
+}
+function ligarSubitens(f) {
+  if (S._unligSub) { S._unligSub(); S._unligSub = null; }
+  let d; try { d = f.contentDocument; } catch (e) { return; }
+  if (!d || !d.body) return;
+  S._subDoc = d;
+  let sig = '', t = 0;
+  const atualiza = () => {
+    S.subs = lerSubitens(d).map(x => ({ nome: x.nome, filho: x.filho, ativo: x.ativo }));
+    const nova = S.subs.map(x => x.nome + (x.filho ? '>' : '') + (x.ativo ? '*' : '')).join('|');
+    if (nova !== sig) { sig = nova; pintarSubs(); }
+  };
+  const agenda = () => { clearTimeout(t); t = setTimeout(atualiza, 120); };
+  const mo = new MutationObserver(agenda);
+  mo.observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected', 'hidden'] });
+  atualiza();
+  S._unligSub = () => { mo.disconnect(); clearTimeout(t); S.subs = null; S._subDoc = null; };
+}
+function irSub(i) {
+  const d = S._subDoc; if (!d) return;
+  const alvo = lerSubitens(d)[i]; if (!alvo) return;
+  if (alvo.antes && !subAtivo(alvo.antes)) alvo.antes.click();
+  const novo = lerSubitens(d).find(x => x.nome === alvo.nome && x.filho === alvo.filho) || alvo;
+  novo.b.click();
+  const f = document.querySelector('#palco iframe'); if (f) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 /* o painel cresce até o tamanho do conteúdo: a única rolagem é a da página */
 function ligarAltura(f) {
   let d; try { d = f.contentDocument; } catch (e) { return; }
@@ -419,6 +532,15 @@ async function abrirReceita() {
   } catch (e) { aviso('Não consegui abrir', esc(msgErro(e))); }
 }
 
+async function abrirValidador() {
+  carregando();
+  try {
+    if (!gestao()) return aviso('Sem acesso', 'O Validador de Comissão é exclusivo do dono e do empresário.');
+    const html = await texto('apps/validador.html');
+    colocarIframe(montarDoc(html, '', await cssTema('validador')));
+  } catch (e) { aviso('Não consegui abrir', esc(msgErro(e))); }
+}
+
 async function abrirGerencial() {
   carregando();
   try {
@@ -427,9 +549,11 @@ async function abrirGerencial() {
     try { ritmo = await lerDataset('ritmo'); } catch (e) { ritmo = null; }
     try { rec = await lerDataset('receita'); } catch (e) { rec = null; }
     try { cfg = await lerDataset('ritmo-cfg'); } catch (e) { cfg = null; }
-    const temV = !!(ritmo && ritmo.recs && ritmo.recs.length), temR = !!(rec && rec.R && rec.R.length);
-    if (!temV && !temR) return aviso('Ainda sem dados', 'Carregue a base do Ritmo Comercial (e, se quiser, a de Receita) em <b>Importar dados</b>.');
-    const prelude = 'window.__RITMO=' + jsonSeguro(temV ? ritmo : {}) + ';window.__CFG=' + jsonSeguro(cfg || {}) + ';window.__RECEITA=' + jsonSeguro(temR ? rec : {}) + ';';
+    let ext = null; try { ext = await lerDataset('extrato'); } catch (e) { ext = null; }
+    const temV = !!(ritmo && ritmo.recs && ritmo.recs.length), temR = !!(rec && rec.R && rec.R.length), temE = !!(ext && ext.rows && ext.rows.length);
+    if (!temV && !temR && !temE) return aviso('Ainda sem dados', 'Carregue a base do Ritmo Comercial (e, se quiser, a de Receita ou o extrato da Claro) em <b>Importar dados</b>.');
+    if (temE) ext = Object.assign({}, ext, { lojas: window.ExtratoNucleo.rotuloLojas(S.lojas, ext.cods || []) });
+    const prelude = 'window.__RITMO=' + jsonSeguro(temV ? ritmo : {}) + ';window.__CFG=' + jsonSeguro(cfg || {}) + ';window.__RECEITA=' + jsonSeguro(temR ? rec : {}) + ';window.__EXTRATO=' + jsonSeguro(temE ? ext : {}) + ';';
     colocarIframe(montarDoc(await texto('apps/gerencial.html'), prelude, ''));
   } catch (e) { aviso('Não consegui abrir', esc(msgErro(e))); }
 }
@@ -494,8 +618,61 @@ async function salvarComissao(data, cfg, cfgAt) {
   return linhas.length - 1;
 }
 
+/* Estornos publicados pelo Validador, juntos por mês: { 'AAAA-MM': [ {vend, loja, linhas} ] }. Opcional: se falhar, o app abre sem abatimento. */
+async function lerEstornos(lojaId) {
+  const est = {};
+  try {
+    const juntar = p => { for (const mk of Object.keys((p && p.meses) || {})) (est[mk] = est[mk] || []).push(...p.meses[mk]); };
+    if (lojaId) juntar(await lerDataset('comissao-est:' + lojaId));
+    else {
+      const { data, error } = await sb.from('datasets').select('payload').eq('empresa_id', empId()).like('chave', 'comissao-est:%'); if (error) throw error;
+      (data || []).forEach(r => juntar(r.payload));
+    }
+  } catch (e) { console.warn('estornos não carregados', e); }
+  return est;
+}
+
 /* ====================== ponte com os apps ====================== */
 window.__painel = {
+  /* Validador: dados em chaves próprias 'validador-*', lidas só quando a aba abre; só gestão */
+  /* detalhe das linhas do extrato Claro de um mês (só dono/admin) */
+  extratoDet: async (mes) => { if (!gestao() || !/^\d{4}-\d{2}$/.test(mes)) throw new Error('Sem permissão.'); const d = await lerDataset('extrato-det:' + mes); return (d && d.linhas) || []; },
+  validadorListar: async () => {
+    if (!gestao()) throw new Error('Sem permissão.');
+    const { data, error } = await sb.from('datasets').select('chave').eq('empresa_id', empId()).like('chave', 'validador-%');
+    if (error) throw error;
+    return (data || []).map(x => x.chave);
+  },
+  validadorLer: async (chave) => {
+    if (!gestao() || !/^validador-(cfg|idx|(cc|ext|reb):\d{4}-\d{2})$/.test(chave)) throw new Error('Sem permissão.');
+    return lerDataset(chave);
+  },
+  validadorSalvar: async (chave, payload) => {
+    if (!gestao() || !/^validador-(cfg|idx|(cc|ext|reb):\d{4}-\d{2})$/.test(chave)) throw new Error('Sem permissão.');
+    await gravar([{ chave, loja_id: null, payload }]);
+    return true;
+  },
+  /* Estornos por vendedor (Validador -> Comissão e Meta). Chave 'comissao-est:<loja>' com loja_id: o gerente lê só a da própria loja.
+     Formato: { meses: { 'AAAA-MM': [ { vend, loja, linhas:[{ntc,dv,tipo,plano,franq,com,mu,valor,motivo}] } ] } } */
+  validadorPublicarEstornos: async (mk, itens) => {
+    if (!gestao() || !/^\d{4}-\d{2}$/.test(mk)) throw new Error('Sem permissão.');
+    const porLoja = new Map(), semLoja = new Set();
+    for (const it of itens || []) {
+      const alvo = nomeBase(it.loja || '');
+      const l = S.lojas.find(x => x.ativa && [x.nome].concat(x.apelidos || []).some(n => nomeBase(n) === alvo));
+      if (!l) { semLoja.add(it.loja || '(sem loja)'); continue; }
+      if (!porLoja.has(l.id)) porLoja.set(l.id, { l, lista: [] });
+      porLoja.get(l.id).lista.push({ vend: it.vend, loja: l.nome, linhas: it.linhas });
+    }
+    const linhas = [];
+    for (const [id, o] of porLoja) {
+      const atual = (await lerDataset('comissao-est:' + id)) || { meses: {} };
+      atual.meses = atual.meses || {}; atual.meses[mk] = o.lista;
+      linhas.push({ chave: 'comissao-est:' + id, loja_id: id, payload: atual });
+    }
+    if (linhas.length) await gravar(linhas);
+    return { lojas: linhas.length, semLoja: [...semLoja] };
+  },
   lerBase: async () => S.ritmoTxt || '',
   salvarBase: async (txt) => { await salvarRitmo(JSON.parse(txt)); return true; },
   ritmoCfg: () => S.ritmoCfg || {},
@@ -509,10 +686,10 @@ window.__painel = {
     if (gestao()) {
       const { data: rs, error } = await sb.from('datasets').select('loja_id,payload').eq('empresa_id', empId()).like('chave', 'comissao-vw:%'); if (error) throw error;
       (rs || []).forEach(r => { const l = S.lojas.find(x => x.id === r.loja_id); if (!l) return; const li = indiceLoja(p.data, l); if (li >= 0 && r.payload && r.payload.vw) vw[p.data.L[li]] = r.payload.vw; });
-      return { role: 'dono', data: p.data, cfg: p.cfg, cfgAt: p.cfgAt || 0, vw };
+      return { role: 'dono', data: p.data, cfg: p.cfg, cfgAt: p.cfgAt || 0, vw, est: await lerEstornos(null) };
     }
     const v = await lerDataset('comissao-vw:' + S.me.loja_id); if (v && v.vw) vw[p.data.L[0]] = v.vw;
-    return { role: 'gerente', data: p.data, cfg: p.cfg, cfgAt: p.cfgAt || 0, vw };
+    return { role: 'gerente', data: p.data, cfg: p.cfg, cfgAt: p.cfgAt || 0, vw, est: await lerEstornos(S.me.loja_id) };
   },
   comissaoSalvarVw: async (nome, json) => {
     let id = S.me.loja_id;
@@ -954,11 +1131,18 @@ function abrirDados() {
       <div class="solta"><b>3. Tabela Nacional de preços (.xlsx) — opcional</b><br><span class="nota">Serve de preço de tabela quando o modelo não tem oferta. Se oferta e tabela divergirem, vale a oferta.</span><br>
       <input type="file" id="arqTabela" accept=".xlsx,.xlsm,.xls"></div><p class="msg" id="tbMsg" role="status"></p>
     </div></div>
+    <div class="cartao"><header><h2>Extrato de comissão da Claro (.csv)</h2><span>Alimenta "Extrato Claro" em Indicadores Gerenciais (leitura direta, sem o Validador)</span></header>
+    <div class="corpo">
+      <div class="solta"><b>Escolha os arquivos do extrato (pode marcar vários de uma vez)</b><br><span class="nota">Entram só as linhas com VALIDO_COMISSAO = t, ou seja, o que a Claro aplicou: vendas pagas, serviços, estornos debitados e devoluções de estorno. Linhas a debitar no futuro ficam de fora. Reenviar o mesmo arquivo não duplica nada. O extrato de rebate não é lido aqui.</span><br>
+      <input type="file" id="arqExtrato" accept=".csv,text/csv" multiple></div>
+      <p class="msg" id="exMsg" role="status"></p>
+    </div></div>
     <div class="cartao"><header><h2>Refazer os recortes por loja</h2><span>Use depois de cadastrar uma loja nova ou mudar os nomes (apelidos) de uma loja</span></header>
     <div class="corpo"><button class="btn" id="btnRefazer">Refazer recortes do Ritmo Comercial</button><p class="msg" id="refMsg" role="status"></p></div></div>
   </div>`;
   $('#arqXl').addEventListener('change', e => { const f = e.target.files[0]; if (f) lerExcelUnico(f); });
   document.querySelectorAll('input[name="xlModo"]').forEach(r => r.addEventListener('change', () => { const f = $('#arqXl').files[0]; if (f) lerExcelUnico(f); }));
+  $('#arqExtrato').addEventListener('change', async e => { const fs = [...e.target.files]; if (fs.length) await enviarExtrato(fs); e.target.value = ''; });
   $('#arqEstoque').addEventListener('change', async e => { const f = e.target.files[0]; if (f) await enviarEstoque(f); e.target.value = ''; });
   $('#arqMapa').addEventListener('change', async e => { const f = e.target.files[0]; if (f) await enviarMapa(f); e.target.value = ''; });
   $('#arqTabela').addEventListener('change', async e => { const f = e.target.files[0]; if (f) await enviarTabela(f); e.target.value = ''; });
@@ -988,6 +1172,38 @@ function abrirDados() {
       const n = await salvarRitmo(raw); m.className = 'msg ok'; m.textContent = `${n} recortes de loja refeitos.`;
     } catch (err) { m.textContent = msgErro(err); }
   });
+}
+
+/* ====================== extrato de comissão da Claro (leitura direta) ======================
+   Linhas válidas (t) ficam em 'extrato-det:AAAA-MM' (detalhe, lido só quando se abre a aba Detalhe) e o cubo agregado em 'extrato'
+   (o que o Indicadores Gerenciais lê). Reimportar é seguro: linha idêntica não entra duas vezes. Detalhes em assets/extrato-nucleo.js. */
+async function enviarExtrato(files) {
+  const m = $('#exMsg'); m.className = 'msg'; const EN = window.ExtratoNucleo;
+  try {
+    const porMes = {}; const falhas = []; let lidas = 0, ign = 0;
+    for (const f of files) {
+      m.textContent = 'Lendo ' + f.name + '…';
+      const r = EN.lerExtrato(await f.text());
+      if (!r) { falhas.push(f.name); continue; }
+      lidas += r.linhas.length; ign += r.ignoradas;
+      for (const l of r.linhas) (porMes[l[5]] = porMes[l[5]] || []).push(l);
+    }
+    const meses = Object.keys(porMes).sort();
+    if (!meses.length) throw new Error(falhas.length ? 'Nenhum arquivo é extrato de comissão (' + falhas.join(', ') + ').' : 'Não encontrei linhas válidas (VALIDO_COMISSAO = t).');
+    const atual = (await lerDataset('extrato')) || { rows: [], meses: [] };
+    let rows = (atual.rows || []).filter(r => !meses.includes(r[0])), repetidas = 0, novas = 0;
+    for (const mes of meses) {
+      m.textContent = 'Gravando ' + mes + '…';
+      const velho = (await lerDataset('extrato-det:' + mes)) || { linhas: [] };
+      const u = EN.unir(velho.linhas || [], porMes[mes]); repetidas += u.repetidas; novas += u.linhas.length - (velho.linhas || []).length;
+      await gravar([{ chave: 'extrato-det:' + mes, loja_id: null, payload: { linhas: u.linhas } }]);
+      rows = rows.concat(EN.agregar(u.linhas));
+    }
+    const cods = [...new Set(rows.map(r => r[1]))].sort();
+    await gravar([{ chave: 'extrato', loja_id: null, payload: { rows, meses: [...new Set(rows.map(r => r[0]))].sort(), cods, atualizado: new Date().toISOString() } }]);
+    m.className = 'msg ok';
+    m.textContent = `Extrato carregado: ${novas} linha(s) nova(s) em ${meses.length} mês(es) (${meses.join(', ')}); ${repetidas} já existiam; ${ign} linha(s) não aplicadas (VALIDO = f) ficaram de fora.` + (falhas.length ? ' Ignorados (não são extrato de comissão): ' + falhas.join(', ') + '.' : '');
+  } catch (e) { m.className = 'msg'; m.textContent = 'Não deu certo: ' + msgErro(e); }
 }
 
 /* ====================== empresas (só o dono) ====================== */

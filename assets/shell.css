@@ -311,3 +311,102 @@ html,body{height:auto;min-height:100%}
 /* topo mais limpo, com cara de aplicativo */
 .topo{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(10,24,52,.04)}
 .topo .marca .logo{background:linear-gradient(135deg,#0B1B3A,#1E3A8A);color:#fff;border-radius:11px}
+
+/* ==========================================================================
+   VISUAL v3 — subitens no menu, menu e topo com cara de aplicativo
+   (paleta vem de assets/tema/harmonia.css; aqui só estrutura e movimento)
+   ========================================================================== */
+.menu{background:linear-gradient(180deg,var(--surface),var(--surface2));border-right:1px solid var(--line);box-shadow:8px 0 30px -28px rgba(0,0,0,.5)}
+.menu-grp{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:14px 12px 4px}
+.aba{transition:background-color .18s ease,color .18s ease,transform .15s ease,box-shadow .18s ease}
+.aba:hover{transform:translateX(2px)}
+.aba .ico{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+.aba:hover .ico{transform:scale(1.06)}
+.aba[aria-current="page"]{background:var(--t-tint);box-shadow:none;color:var(--t-text)}
+.aba[aria-current="page"]::before{background:linear-gradient(180deg,var(--t-acc),var(--t-acc2))}
+/* seta nos módulos que têm subitens */
+.aba.tem-subs::after{content:"";width:8px;height:8px;margin-left:auto;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.55;transform:rotate(-45deg);transition:transform .2s ease}
+.aba.tem-subs[aria-expanded="true"]::after{transform:rotate(45deg)}
+/* subitens: abrem logo abaixo do módulo */
+.subs{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px 29px;padding-left:14px;border-left:2px solid var(--line);animation:subs-in .22s cubic-bezier(.2,.7,.2,1) both}
+@keyframes subs-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sub{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;border-radius:9px;padding:8px 10px;font-size:13px;font-weight:600;color:var(--muted);position:relative;transition:background-color .15s ease,color .15s ease,transform .15s ease}
+.sub::before{content:"";width:6px;height:6px;border-radius:50%;flex:none;background:var(--line);transition:background-color .15s ease,box-shadow .15s ease}
+.sub:hover{background:var(--t-tint);color:var(--ink);transform:translateX(2px)}
+.sub:hover::before{background:var(--t-glow)}
+.sub[aria-current="true"]{color:var(--t-text);background:var(--t-tint);font-weight:700}
+.sub[aria-current="true"]::before{background:var(--t-acc);box-shadow:0 0 0 3px var(--t-tint),0 0 10px var(--t-glow)}
+.sub.filho{margin-left:14px;width:calc(100% - 14px);font-size:12.5px;font-weight:500}
+.sub.filho::before{width:4px;height:4px}
+/* topo e palco */
+.topo{box-shadow:0 10px 30px -24px rgba(0,0,0,.45)}
+.palco iframe{animation:h-entra .35s cubic-bezier(.2,.7,.2,1) both}
+@media(max-width:900px){.subs{margin-left:26px}.sub{padding:11px 10px;font-size:14px}}
+
+/* ---- v3: menu grafite + destaque vermelho (substitui o azul-marinho; troque as cores em harmonia.css e nas variáveis --nv* abaixo) ---- */
+.corpo-app .menu{--nv1:#161922;--nv2:#0C0E13;--nv-txt:#CDD3DF;--nv-mut:#8791A3;--nv-line:rgba(255,255,255,.09);--nv-acc:#FF4A58;box-shadow:inset -1px 0 0 rgba(255,255,255,.05)}
+.corpo-app .menu .aba[aria-current="page"]{background:rgba(255,74,88,.15);box-shadow:inset 0 0 0 1px rgba(255,74,88,.30)}
+.corpo-app .menu .aba[aria-current="page"] .ico{background:linear-gradient(135deg,#FF4A58,#E3000F);color:#fff;box-shadow:0 8px 18px -8px rgba(255,74,88,.75)}
+.corpo-app .menu .aba[aria-current="page"]::before{background:linear-gradient(180deg,#FF4A58,#E3000F)}
+.corpo-app .menu .emp-box select option{color:#14161C}
+.corpo-app .menu .menu-user .av{background:linear-gradient(135deg,#FF4A58,#B9000C)}
+.corpo-app .menu .subs{border-left-color:var(--nv-line)}
+.corpo-app .menu .sub{color:var(--nv-mut)}
+.corpo-app .menu .sub::before{background:rgba(255,255,255,.18)}
+.corpo-app .menu .sub:hover{background:rgba(255,255,255,.07);color:#fff}
+.corpo-app .menu .sub[aria-current="true"]{background:rgba(255,74,88,.15);color:#fff}
+.corpo-app .menu .sub[aria-current="true"]::before{background:#FF4A58;box-shadow:0 0 0 3px rgba(255,74,88,.2),0 0 10px rgba(255,74,88,.7)}
+.corpo-app .menu .aba.tem-subs::after{color:var(--nv-mut)}
+.logo,.topo .marca .logo{background:linear-gradient(135deg,#FF4A58,#E3000F);color:#fff;box-shadow:0 8px 18px -8px rgba(227,0,15,.6),inset 0 1px 0 rgba(255,255,255,.3)}
+.topo{border-image:none}
+.login-hero{background:radial-gradient(900px 520px at 12% 0%,rgba(255,74,88,.30),transparent 60%),radial-gradient(700px 520px at 100% 100%,rgba(99,102,241,.32),transparent 62%),linear-gradient(155deg,#0C0E13 0%,#151821 58%,#1D2130 100%)}
+.lh-feat .fi{background:rgba(255,74,88,.18);color:#FFB3B9}
+
+/* ==========================================================================
+   CELULAR v4 (até 700px) — cara de aplicativo: barra de atalhos embaixo, faixa de subitens, topo enxuto
+   No computador nada disso aparece. Cores vêm das variáveis de harmonia.css (--h-*) com valores padrão aqui.
+   ========================================================================== */
+.barra-inf,.sub-barra,.menu-acoes{display:none}
+@media(max-width:700px){
+  :root{--barraH:64px}
+  /* topo: logo + título + tema; conta e sair vão para dentro do menu "Mais" */
+  .topo-in{padding:8px 12px;gap:10px;min-height:52px}
+  .topo .marca h1{font-size:17px;letter-spacing:-.01em}
+  .quem{gap:4px}
+  .quem #btnConta,.quem #btnSair{display:none}
+  .quem #btnEditarTitulo,.marca #btnEditarTitulo{display:none}
+  .quem .btn.tema{font-size:0!important;line-height:0}
+  .btn.tema{width:38px;height:38px;padding:0;font-size:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+  .btn.tema::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a9 9 0 100 18 9 9 0 000-18zm0 2v14a7 7 0 010-14z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a9 9 0 100 18 9 9 0 000-18zm0 2v14a7 7 0 010-14z'/%3E%3C/svg%3E") center/contain no-repeat}
+  .menu-btn{order:3;border-radius:12px}
+  .quem{order:2}
+  .marca{order:1}
+  /* faixa de subitens: botões que rolam de lado, o ativo em destaque (igual aos meses do exemplo) */
+  .sub-barra{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:10px 12px;background:var(--bg);position:sticky;top:var(--topoH,52px);z-index:15;border-bottom:1px solid var(--line)}
+  .sub-barra::-webkit-scrollbar{display:none}
+  .sub-barra[hidden]{display:none}
+  .sub-barra button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;white-space:nowrap;min-height:40px;transition:background-color .15s,color .15s,border-color .15s}
+  .sub-barra button.pai[aria-current="true"]{background:var(--t-tint);color:var(--t-text);border-color:var(--t-acc,#E3000F);box-shadow:none}
+  .sub-barra button.filho{padding-left:14px;font-size:13px;font-weight:500;opacity:.9}
+  .sub-barra button[aria-current="true"]{background:var(--t-acc,#E3000F);border-color:transparent;color:#fff;font-weight:700;box-shadow:0 6px 14px -8px var(--t-acc,#E3000F)}
+  /* barra inferior */
+  .app{padding-bottom:calc(var(--barraH) + env(safe-area-inset-bottom))}
+  .barra-inf{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:22;height:calc(var(--barraH) + env(safe-area-inset-bottom));padding:6px 6px env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 30px -22px rgba(0,0,0,.55);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+  .bi{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11px;font-weight:600;border-radius:14px;padding:4px 0;position:relative;-webkit-tap-highlight-color:transparent}
+  .bi .bi-ico{width:44px;height:28px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;transition:background-color .18s,color .18s}
+  .bi .bi-ico svg{width:22px;height:22px}
+  .bi[aria-current="page"]{color:var(--t-acc,#E3000F)}
+  .bi[aria-current="page"] .bi-ico{background:var(--t-tint)}
+  .bi:active .bi-ico{transform:scale(.94)}
+  .bi-rot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  /* menu "Mais": cobre a barra e traz conta/sair */
+  .corpo-app .menu{position:fixed;top:0!important;bottom:0!important;height:100dvh!important;max-height:100dvh;z-index:40;padding-top:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
+  .veu{z-index:35}
+  .menu-acoes{display:flex;gap:8px;padding:10px 4px 0}
+  .menu-acoes .btn{flex:1;padding:11px 10px;font-size:14px;border-radius:12px}
+  .corpo-app .menu .menu-acoes .btn{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--nv-line)}
+  .aba.tem-subs[aria-expanded]::after{display:block}
+  /* iframe: altura mínima descontando topo, faixa e barra */
+  .palco iframe{height:calc(100dvh - var(--topoH,52px) - var(--barraH))}
+  .pagina{padding:12px 12px 24px}
+}
