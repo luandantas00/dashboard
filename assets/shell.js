@@ -431,7 +431,10 @@ function ligarAltura(f) {
   st.textContent = 'html,body{height:auto!important;min-height:0!important;overflow-y:hidden!important}';
   d.head.appendChild(st);
   const topoH = () => { const t = document.querySelector('.topo'); return t ? t.offsetHeight : 0; };
-  const piso = () => Math.max(300, window.innerHeight - topoH());
+  /* estabilidade no celular: a altura da janela muda quando a barra do navegador some/aparece ao rolar; usamos a maior altura já vista,
+     assim o painel não "treme" (não redimensiona a cada rolagem) */
+  S._hmax = Math.max(S._hmax || 0, window.innerHeight);
+  const piso = () => { S._hmax = Math.max(S._hmax, window.innerHeight); return Math.max(300, S._hmax - topoH()); };
   const vars = () => {
     const r = f.getBoundingClientRect(), root = d.documentElement;
     root.style.setProperty('--vt', Math.max(0, topoH() - r.top) + 'px');
@@ -453,8 +456,10 @@ function ligarAltura(f) {
   } catch (e) { }
   const ro = new ResizeObserver(ajusta); ro.observe(d.documentElement); if (d.body) ro.observe(d.body);
   const mo = new MutationObserver(ajusta); mo.observe(d.body || d.documentElement, { childList: true, subtree: true, attributes: true });
-  window.addEventListener('scroll', vars, { passive: true }); window.addEventListener('resize', ajusta);
-  S._unlig = () => { ro.disconnect(); mo.disconnect(); window.removeEventListener('scroll', vars); window.removeEventListener('resize', ajusta); };
+  let _lastW = window.innerWidth;
+  const onResize = () => { if (window.innerWidth === _lastW) { vars(); return; } _lastW = window.innerWidth; S._hmax = window.innerHeight; ajusta(); };   // só reajusta se a LARGURA mudou (girar o celular); mudança só de altura é a barra do navegador
+  window.addEventListener('scroll', vars, { passive: true }); window.addEventListener('resize', onResize);
+  S._unlig = () => { ro.disconnect(); mo.disconnect(); window.removeEventListener('scroll', vars); window.removeEventListener('resize', onResize); };
   ajusta();
 }
 
@@ -565,7 +570,8 @@ async function abrirDre() {
     let dre = null, ritmo = null;
     try { dre = await lerDataset('dre'); } catch (e) { dre = null; }
     try { ritmo = await lerDataset('ritmo'); } catch (e) { ritmo = null; }
-    const prelude = 'window.__DRE=' + jsonSeguro(dre || {}) + ';window.__REGRAS=' + jsonSeguro((ritmo && ritmo.regrasLoja) || []) + ';';
+    let val = null; try { val = await lerDataset('dre-validador'); } catch (e) { val = null; }   // comissão validada e margem de rebate publicadas pelo Validador
+    const prelude = 'window.__DREVAL=' + jsonSeguro(val || { meses: {} }) + ';window.__DRE=' + jsonSeguro(dre || {}) + ';window.__REGRAS=' + jsonSeguro((ritmo && ritmo.regrasLoja) || []) + ';';
     colocarIframe(montarDoc(await texto('apps/dre.html'), prelude, ''));
   } catch (e) { aviso('Não consegui abrir', esc(msgErro(e))); }
 }
@@ -577,7 +583,8 @@ async function abrirClassif() {
     const ritmo = await lerDataset('ritmo');
     if (!ritmo || !ritmo.recs || !ritmo.recs.length) return aviso('Ainda sem dados', 'Carregue a base do Ritmo Comercial em <b>Importar dados</b>: a classificação usa essa mesma base.');
     S.classif = (await lerDataset('classificacao')) || null;
-    const prelude = 'window.__RITMO=' + jsonSeguro(ritmo) + ';window.__CLASSIF=' + jsonSeguro(S.classif) + ';';
+    const ext = await lerDataset('extrato').catch(() => null);   // extrato de comissão (cubo): a Classificação só conta o que foi comissionado
+    const prelude = 'window.__RITMO=' + jsonSeguro(ritmo) + ';window.__CLASSIF=' + jsonSeguro(S.classif) + ';window.__EXTRATO=' + jsonSeguro(ext && ext.rows ? { rows: ext.rows, meses: ext.meses } : null) + ';';
     colocarIframe(montarDoc(await texto('apps/classificacao.html'), prelude, ''));
   } catch (e) { aviso('Não consegui abrir', esc(msgErro(e))); }
 }
@@ -654,6 +661,25 @@ window.__painel = {
   },
   /* Estornos por vendedor (Validador -> Comissão e Meta). Chave 'comissao-est:<loja>' com loja_id: o gerente lê só a da própria loja.
      Formato: { meses: { 'AAAA-MM': [ { vend, loja, linhas:[{ntc,dv,tipo,plano,franq,com,mu,valor,motivo}] } ] } } */
+  /* Validador -> DRE: comissão validada (paga pela Claro) e margem de rebate (margem + juros) por loja e competência.
+     Dataset 'dre-validador' { meses: { 'AAAA-MM': { em, lojas: { '<nome da loja>': { com?, reb? } } } } }; publicar de novo substitui os campos enviados. */
+  validadorPublicarDre: async (ym, itens) => {
+    if (!gestao() || !/^\d{4}-\d{2}$/.test(ym)) throw new Error('Sem permissão.');
+    const atual = (await lerDataset('dre-validador')) || { meses: {} };
+    atual.meses = atual.meses || {};
+    const mes = atual.meses[ym] || { lojas: {} };
+    mes.em = new Date().toISOString().slice(0, 10);
+    for (const it of itens || []) {
+      if (!it.loja) continue;
+      const o = Object.assign({}, mes.lojas[it.loja] || {});
+      if (it.com != null) o.com = it.com;
+      if (it.reb) o.reb = it.reb;
+      mes.lojas[it.loja] = o;
+    }
+    atual.meses[ym] = mes;
+    await gravar([{ chave: 'dre-validador', loja_id: null, payload: atual }]);
+    return { lojas: Object.keys(mes.lojas).length };
+  },
   validadorPublicarEstornos: async (mk, itens) => {
     if (!gestao() || !/^\d{4}-\d{2}$/.test(mk)) throw new Error('Sem permissão.');
     const porLoja = new Map(), semLoja = new Set();

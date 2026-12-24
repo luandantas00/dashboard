@@ -391,7 +391,7 @@ html,body{height:auto;min-height:100%}
   .sub-barra button[aria-current="true"]{background:var(--t-acc,#E3000F);border-color:transparent;color:#fff;font-weight:700;box-shadow:0 6px 14px -8px var(--t-acc,#E3000F)}
   /* barra inferior */
   .app{padding-bottom:calc(var(--barraH) + env(safe-area-inset-bottom))}
-  .barra-inf{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:22;height:calc(var(--barraH) + env(safe-area-inset-bottom));padding:6px 6px env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 30px -22px rgba(0,0,0,.55);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+  .barra-inf{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:22;height:calc(var(--barraH) + env(safe-area-inset-bottom));padding:6px 6px env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 30px -22px rgba(0,0,0,.55);transform:translateZ(0)}   /* sem backdrop-filter: no iPhone ele pisca ao rolar */
   .bi{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11px;font-weight:600;border-radius:14px;padding:4px 0;position:relative;-webkit-tap-highlight-color:transparent}
   .bi .bi-ico{width:44px;height:28px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;transition:background-color .18s,color .18s}
   .bi .bi-ico svg{width:22px;height:22px}
@@ -407,6 +407,8 @@ html,body{height:auto;min-height:100%}
   .corpo-app .menu .menu-acoes .btn{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--nv-line)}
   .aba.tem-subs[aria-expanded]::after{display:block}
   /* iframe: altura mínima descontando topo, faixa e barra */
-  .palco iframe{height:calc(100dvh - var(--topoH,52px) - var(--barraH))}
+  .palco iframe{height:calc(100svh - var(--topoH,52px) - var(--barraH));animation:none}
+  html body,html{animation:none!important;overflow-anchor:none}
+  .topo,.sub-barra{transform:translateZ(0)}
   .pagina{padding:12px 12px 24px}
 }
