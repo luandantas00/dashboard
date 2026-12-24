@@ -698,7 +698,43 @@ function projPrompt() {
     <div class="note">${dd < dm ? `Dados até o dia ${dd} de ${dm}. A projeção leva o ritmo atual até o fim do mês pelos dias úteis (seg–sex 1, sáb 0,5, sem domingos e feriados).` : 'O mês está fechado, então a projeção é igual ao realizado.'}</div>
     <button class="btn primary" data-act="calcproj">Calcular projeção</button></div>`;
 }
-function model(k) { return buildModel(S.data, S.cfg, S.mk, k == null ? kFactor() : k, S.vw); }
+// ---------- Estornos do Validador (abatem o volume do vendedor) ----------
+// Origem: Validador de Comissão -> "Publicar para Comissão e Meta" (dataset comissao-est:<loja>), entregue por parent.__painel.comissaoInit().
+// S.est = { 'AAAA-MM': [ { vend, loja, linhas:[{ ntc, dv, tipo, plano, franq, com, mu, valor, motivo }] } ] }
+// Regra: cada linha estornada vira uma linha NEGATIVA (venda, franquia e comissão) no mês em que o estorno foi debitado, no mesmo indicador
+// (DEPARA) e no mesmo vendedor/loja. Estorno com valor > 0 (devolução de estorno) devolve o volume. S.data nunca é alterado:
+// o cálculo usa a cópia de dadosCalc(), então importar planilha e salvar continuam como antes.
+function aplicarEstornos(data, est) {
+  const out = { ...data, R: data.R.slice(), P: (data.P || []).slice() };
+  for (const mk of Object.keys(est || {})) for (const e of est[mk]) {
+    const vi = data.V.indexOf(e.vend); if (vi < 0) continue;
+    const rv = data.R.find(r => r[0] === mk && r[2] === vi);        // loja de lotação do vendedor no mês
+    let li = rv ? rv[1] : data.L.findIndex(n => titleLoja(n) === titleLoja(e.loja)); if (li < 0) continue;
+    for (const x of e.linhas) {
+      const ind = DEPARA[x.tipo]; if (!ind || ind === 'nc') continue;
+      const sg = x.valor < 0 ? -1 : 1, ti = Math.max(0, data.T.indexOf(x.tipo)), mu = x.mu ? 2 : 0, f = sg * (x.franq || 0), r = sg * (x.com || 0);
+      out.R.push([mk, li, vi, ind, ti, mu, sg, f, r]);
+      if (x.plano) out.P.push([mk, ind, ind === 'servico' ? x.tipo : x.plano, mu, sg, r, f, li, vi]);
+    }
+  }
+  return out;
+}
+let _estKey = null, _estData = null;
+function dadosCalc() { // cache simples: refaz só se S.data ou S.est mudarem
+  if (!S.est || !Object.keys(S.est).length) return S.data;
+  if (_estKey !== S.data || _estData == null) { _estData = aplicarEstornos(S.data, S.est); _estKey = S.data; }
+  return _estData;
+}
+function estornosHtml(nome) { // lista de linhas estornadas do vendedor no mês (aparece no extrato dele)
+  if (!nome || !S.est || !S.est[S.mk]) return '';
+  const e = S.est[S.mk].find(x => x.vend === nome); if (!e || !e.linhas.length) return '';
+  const tot = e.linhas.reduce((a, x) => a + x.valor, 0);
+  return `<section class="sumry"><div class="sumhead"><div><small>Estornos abatidos do volume em ${mlabel(S.mk)}</small><div class="big2">${e.linhas.length} linha(s)</div></div></div>
+    <div class="scroll"><table class="sumtb"><thead><tr><th>Venda</th><th>NTC</th><th>Plano</th><th>Motivo do estorno</th><th>Valor</th></tr></thead><tbody>${e.linhas.map(x => `<tr><td>${esc(x.dv || '')}</td><td>${esc(x.ntc || '')}</td><td>${esc(x.plano || '')}</td><td>${esc(x.motivo || '')}</td><td>${brl2(x.valor)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="note">Total debitado pela Claro nessas linhas: ${brl2(tot)}. Cada linha já foi retirada das vendas e da franquia do indicador correspondente.</div></section>`;
+}
+
+function model(k) { return buildModel(dadosCalc(), S.cfg, S.mk, k == null ? kFactor() : k, S.vw); }
 
 // ---------- cabeçalho ----------
 function header() {
@@ -709,7 +745,7 @@ function header() {
   return `<div class="top"><div class="wrap">
     <div class="brand"><span class="dot"></span><h1>Comissão e Meta</h1><span class="pill ${gerente ? 'mid' : 'ok'}">${gerente ? 'Gerente · ' + esc(S.loja) : 'Dono · todas as lojas'}</span><span class="tag">dados até ${String(dd).padStart(2, '0')}/${S.mk.slice(5)}</span><span class="spacer"></span><button class="btn" data-act="sair">Sair</button></div>
     <div class="bar">
-      <div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${S.tab === k}" data-act="tab" data-v="${k}">${n}</button>`).join('')}</div>
+      <div class="tabs" data-sub-nav role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${S.tab === k}" data-act="tab" data-v="${k}">${n}</button>`).join('')}</div>
       <select data-act="mk" aria-label="Mês">${S.data.M.map(m => `<option value="${m}" ${m === S.mk ? 'selected' : ''}>${mlabel(m)}</option>`).join('')}</select>
       <div class="tabs" aria-label="Visão">
         <button aria-selected="${S.mode === 'real'}" data-act="mode" data-v="real">Real</button><button aria-selected="${S.mode === 'proj'}" data-act="mode" data-v="proj">Projeção</button></div>
@@ -727,7 +763,7 @@ const barCls = a => a == null ? 'zero' : a < 0.8 - 1e-9 ? 'low' : a < 1 - 1e-9 ?
 const bar = (a, gat) => `<div class="mbar"><i class="${barCls(a)}" style="width:${Math.min(Math.max(a || 0, 0), 1.2) / 1.2 * 100}%"></i>${gat.map(g => `<b style="left:${g / 1.2 * 100}%"></b>`).join('')}</div>`;
 const kv = (t, v, s) => `<div><dt>${t}</dt><dd>${v}${s ? ` <small>${s}</small>` : ''}</dd></div>`;
 function prodInd(li, vi, res, ind) {
-  const kf = model().k || 1, D = S.data, priv = !isDono(), pr = {};
+  const kf = model().k || 1, D = dadosCalc(), priv = !isDono(), pr = {};
   for (const p of D.P || []) { if (p[0] !== S.mk || p[7] !== li || (vi != null && p[8] !== vi) || p[1] !== ind) continue; const mu = p[3] > 0 && ind !== 'servico' ? 1 : 0, key = p[2] + '|' + mu; const o = (pr[key] = pr[key] || { plano: p[2], mu, q: 0, r: 0, f: 0 }); o.q += p[4]; o.r += p[5]; o.f += p[6]; }
   const tot = {}; for (const o of Object.values(pr)) tot[o.plano] = (tot[o.plano] || 0) + (priv ? o.f : o.r);
   const pl = Object.values(pr).sort((x, y) => tot[y.plano] - tot[x.plano] || x.plano.localeCompare(y.plano) || x.mu - y.mu);
@@ -761,7 +797,7 @@ function detalhe(B, res, real, li, vi, kind, nome) {
     ${kind === 'v' ? `<tr><td class="name"><b>Bônus</b></td><td colspan="4"><span class="sub">${res.bonusBruto > 0 ? 'meta total batida' : 'a partir de ' + pc(cfg.bonus[0].a) + ' do total'}</span></td><td><b>${brl(res.bonus)}</b></td></tr>` : ''}
     <tr class="tr"><td colspan="5"><b>Total a receber</b>${res.lib < 1 ? ` <span class="sub">· trava de BL: libera ${pc(res.lib)} do valor</span>` : ''}</td><td><b>${brl(res.total)}</b></td></tr></tbody></table></div>
     <div class="note">Clique em um indicador para ver os produtos vendidos. ${res.comExtra > 0.005 ? `O multi já está incluído: ${brl(res.comExtra * res.lib)} a mais do que se fossem vendas single.` : 'Venda multi paga percentual maior sobre a franquia.'}</div></section>`;
-  return `<div class="det2">${resumo}</div>`;
+  return `<div class="det2">${resumo}${kind === 'v' ? estornosHtml(nome) : ''}</div>`;
 }
 
 // ---------- Painel ----------
@@ -1319,7 +1355,7 @@ $app.innerHTML = '<div class="wrap"><p class="note" style="padding:40px">Carrega
 (async () => {
   try {
     const I = await parent.__painel.comissaoInit();
-    S.role = I.role; S.data = I.data; S.cfg = mergeCfg(defaultCfg(), I.cfg || null); S.vw = I.vw || {}; S.pws = {};
+    S.role = I.role; S.data = I.data; S.est = I.est || {}; S.cfg = mergeCfg(defaultCfg(), I.cfg || null); S.vw = I.vw || {}; S.pws = {};
     S.loja = I.role === 'gerente' ? I.data.L[0] : null; S.mk = I.data.M[I.data.M.length - 1]; S.tab = 'painel';
     if (I.role === 'dono') { try { const t = lsGet('cm2-cfg-dono'); if (t) { const d = JSON.parse(t); if (d.at > (I.cfgAt || 0)) S.cfg = mergeCfg(defaultCfg(), d.cfg); } } catch (e) { } }
     render();

@@ -701,7 +701,7 @@ table.dep td:last-child{text-align:right;font-family:var(--mono);font-size:11px}
 </header>
 
 <div class="wrap">
-  <div class="abasTop" role="tablist"><button role="tab" aria-selected="true" data-top="geral">Visão geral</button><button role="tab" aria-selected="false" data-top="vend">Detalhe por vendedor</button></div>
+  <div class="abasTop" data-sub-nav role="tablist"><button role="tab" aria-selected="true" data-top="geral">Visão geral</button><button role="tab" aria-selected="false" data-top="vend">Detalhe por vendedor</button></div>
   <div id="vdHost" hidden></div>
   <div class="controls">
     <div class="ctl"><label for="selMes">Mês</label><select class="pick" id="selMes"></select></div>
@@ -859,7 +859,7 @@ table.dep td:last-child{text-align:right;font-family:var(--mono);font-size:11px}
       <span class="hint">metas do mês e envio da planilha</span>
       <div class="right"><span class="savestate" id="saveState"></span></div></div>
     <div class="cfgbody">
-    <div class="tabs" role="tablist">
+    <div class="tabs" data-sub-nav data-sub-acao data-sub-antes="#viewRitmo .abasTop [data-top=geral]" role="tablist">
       <button role="tab" aria-selected="false" data-tab="metas">Metas</button>
       <button role="tab" aria-selected="true" data-tab="base">Atualizar base</button>
       <button role="tab" aria-selected="false" data-tab="ref">Parâmetros</button>

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Validador de Comissão e Rebate</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f3f6;--surface:#fff;--surface-2:#f8f8fb;--ink:#15151a;--muted:#5c5c69;--line:#e3e3ea;--accent:#e3000f;--accent-ink:#fff;--good:#0b7a3b;--bad:#d11f2b;--warn:#b26a00;--s1:#2a78d6;--s4:#eda100;--shadow:0 1px 2px rgba(20,20,30,.05),0 6px 20px rgba(20,20,30,.05);--f-display:'Sora','Segoe UI',system-ui,sans-serif;--f-body:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e12;--surface:#17171d;--surface-2:#1e1e26;--ink:#f1f1f5;--muted:#a6a6b3;--line:#2b2b35;--accent:#ff3342;--good:#3fcf7e;--bad:#ff6b73;--warn:#f0b04a;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0e12;--surface:#17171d;--surface-2:#1e1e26;--ink:#f1f1f5;--muted:#a6a6b3;--line:#2b2b35;--accent:#ff3342;--good:#3fcf7e;--bad:#ff6b73;--warn:#f0b04a;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45;padding:0 max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.01em}
+.top{padding:26px 0 14px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(24px,4vw,34px);margin-top:6px}.sub{color:var(--muted);max-width:75ch;margin-top:6px}
+.bar{position:sticky;top:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.fg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:2px;flex-wrap:wrap}
+.seg button{font:inherit;font-weight:600;font-size:13px;border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+select,input[type=text],input[type=number],input[type=search]{font:inherit;font-size:13px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;max-width:100%}
+button.b{font:inherit;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer}
+button.b.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{margin-top:26px}h2{font-size:19px;font-weight:600}.hint{color:var(--muted);font-size:12.5px}
+.sh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi .lb{font-size:12px;font-weight:600;color:var(--muted)}.kpi .v{font-family:var(--f-display);font-size:24px;font-weight:700;margin:4px 0 4px;font-variant-numeric:tabular-nums}
+.kpi .n{font-size:12px;color:var(--muted)}.kpi.main{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}.kpi.main .v{color:var(--accent)}
+.t{color:#7a3cff}.g{color:var(--good)}.r{color:var(--bad)}.w{color:var(--warn)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;background:var(--surface-2);cursor:pointer}
+.drop.on{border-color:var(--accent)}
+.msg{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px;border:1px solid var(--line);background:var(--surface-2)}
+.msg.ok{border-color:color-mix(in srgb,var(--good) 50%,var(--line))}.msg.er{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}.msg.av{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-top:12px}
+details.fold>summary{cursor:pointer;list-style:none;padding:13px 16px;font-family:var(--f-display);font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::after{content:"＋";color:var(--muted)}details.fold[open]>summary::after{content:"－"}
+details.fold>.in{padding:0 16px 16px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);position:sticky;top:0;background:var(--surface)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
+.tag.c{color:var(--bad)}.tag.m{color:var(--warn)}.tag.o{color:var(--good)}
+.tr-troca td{background:color-mix(in srgb,#7a3cff 13%,transparent)}.tr-troca td:first-child{box-shadow:inset 3px 0 0 #7a3cff}.tag.t{color:#fff;background:#7a3cff;border-color:#7a3cff}.tag.cl{color:#0b5cad;border-color:#0b5cad}.lg{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+@media (max-width:700px){.scroll{max-height:380px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div class="eyebrow">Validador</div><h1>Validador de Comissão e Rebate</h1>
+<div class="sub">Cruza o Controle Celular com o extrato de comissão e o extrato de rebate da Claro, aponta o que contestar, o que monitorar e o que é perda. Este módulo não lança nada no DRE.</div></div>
+<div class="bar">
+ <div class="fg"><span class="fl">Módulo</span><div class="seg" id="segMod" data-sub-nav><button data-m="com" aria-pressed="true">Comissão</button><button data-m="reb" aria-pressed="false">Rebate</button><button data-m="est" aria-pressed="false">Estorno futuro</button></div></div>
+ <div class="fg"><span class="fl">Competência</span><select id="selComp"></select></div>
+ <div class="fg"><button class="b" id="bEnv">Enviar arquivos</button><button class="b" id="bCfg">Configuração</button></div>
+</div>
+<div id="env" hidden></div>
+<div id="cfg" hidden></div>
+<div id="out"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ====================================================================
+   MOTOR DO VALIDADOR (comissão + rebate) — funções puras, sem tela.
+   Regras conforme a especificação de dez/2026. Não mudar regra sem aprovação.
+   ==================================================================== */
+var MOTOR=(function(){
+var M={};
+/* ---------- configuração padrão ---------- */
+M.CFG={classif:'AUTO',tol:1,prazoDias:60,diaP1:5,diaP2:22};
+M.FATORES={ELITE:{sM:2.8,sR:2.8,mM:4.4,mR:4.5},PRIME:{sM:2.7,sR:2.7,mM:4.1,mR:4.2},SELECT:{sM:2.4,sR:2.4,mM:3.6,mR:3.7},STARTER:{sM:1.9,sR:1.9,mM:3.0,mR:3.1}};
+var C_MON='Em monitoramento',C_FALHA='Falha de processo (evitável)',C_REGRA='Regra de elegibilidade',C_PERDA='Perda comercial (cliente)',C_EST='Estorno previsto',C_AVAL='Avaliar';
+M.IRREG={55:[C_MON,'Portabilidade pendente na ABR: paga quando concluir (monitorada por 30 dias)'],71:[C_MON,'Aguardando marcação Multi/instalação: paga na quinzena seguinte'],72:[C_MON,'Aguardando ciclo de faturamento: reanalisado na quinzena seguinte'],98:[C_MON,'Contrato não digitalizado no fechamento: paga na quinzena em que for digitalizado (até 10 dias da ativação e CO em até 15 dias)'],
+95:[C_FALHA,'Sem documentação/evidência da venda'],97:[C_FALHA,'Contrato digitalizado após 10 dias'],99:[C_FALHA,'Contrato não regularizado (CO) em 15 dias'],701:[C_FALHA,'Pré-pago sem recarga até D+2 (D+30 com portabilidade)'],79:[C_FALHA,'Claro Flex: migração após 3 dias da ativação pré'],3:[C_FALHA,'Serviço sem fidelização'],
+1:[C_REGRA,'NTC não encontrado nas bases (plugin Multi residencial não pago)'],19:[C_REGRA,'Portabilidade com origem Nextel'],32:[C_REGRA,'Ativação estornada ou a estornar: plugin condicionado perdido'],33:[C_REGRA,'Plugin de portabilidade não pago porque a ativação não foi remunerada'],18:[C_REGRA,'Produto PME vendido para pessoa física'],30:[C_REGRA,'Movimentação no NTC há menos de 45 dias'],31:[C_REGRA,'Outra venda no NTC há menos de 45 dias'],58:[C_REGRA,'Serviço na mesma data da ativação (paga só a ativação)'],26:[C_REGRA,'Troca de simcard junto com troca de aparelho'],27:[C_REGRA,'Troca de simcard junto com troca de plano'],49:[C_REGRA,'Dependente gratuito: não comissionável'],75:[C_REGRA,'Ponto adicional de TV: não comissionável'],47:[C_REGRA,'Produto não elegível para CNPJ'],18:[C_REGRA,'Produto PME vendido para pessoa física'],56:[C_REGRA,'Plano antigo ou não remunerado'],556:[C_REGRA,'Plano fora da tabela do parceiro'],402:[C_REGRA,'Evento não remunerado pela política comercial'],404:[C_REGRA,'Produto gratuito/cortesia'],407:[C_REGRA,'Produto residencial gratuito'],73:[C_REGRA,'Residencial vendido por outro PDV em até 30 dias'],74:[C_REGRA,'Fora da política comercial'],93:[C_REGRA,'Interceptação de venda do canal internet'],
+65:[C_PERDA,'Fraude'],112:[C_PERDA,'Carrossel: cancelamento de outra linha do CPF em D-30/D+30'],117:[C_PERDA,'Cancelamento em até 30 dias'],205:[C_EST,'Estorno a debitar em 60 dias']};
+M.ACAO_CLASSE={};M.ACAO_CLASSE[C_MON]='Acompanhar na próxima quinzena';M.ACAO_CLASSE[C_FALHA]='Corrigir o processo na loja';M.ACAO_CLASSE[C_REGRA]='Orientar a equipe';M.ACAO_CLASSE[C_PERDA]='Sem ação';M.ACAO_CLASSE[C_EST]='Acompanhar o débito';M.ACAO_CLASSE[C_AVAL]='Analisar o caso';
+
+/* ---------- utilidades ---------- */
+function norm(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim()}
+M.norm=norm;
+M.stripId=function(v){if(v==null)return '';var s=String(v).replace(/'/g,'').trim();s=s.replace(/\.0+$/,'');return s.replace(/^0+(?=\d)/,'')};
+var stripId=M.stripId;
+/* casa decimal por coluna: modo 'ponto' (59.9) ou 'virgula' (143,76) */
+M.numDec=function(s,modo){
+  if(s==null)return null;if(typeof s==='number')return s;
+  s=String(s).replace(/R\$/gi,'').replace(/\s/g,'').replace(/'/g,'');if(s==='')return null;
+  if(modo==='ponto')s=s.replace(/,/g,'');else s=s.replace(/\./g,'').replace(',','.');
+  var n=parseFloat(s);return isFinite(n)?n:null};
+M.r2=function(v){return Math.round((v+Number.EPSILON)*100)/100};
+var r2=M.r2;
+function p2(n){return (n<10?'0':'')+n}
+M.isoDe=function(v){ /* aceita dd/mm/aaaa, aaaa-mm-dd, com ou sem hora, e Date */
+  if(v==null||v==='')return '';
+  if(v instanceof Date)return v.getFullYear()+'-'+p2(v.getMonth()+1)+'-'+p2(v.getDate());
+  var s=String(v),a=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(a)return a[1]+'-'+a[2]+'-'+a[3];
+  a=s.match(/(\d{2})\/(\d{2})\/(\d{4})/);if(a)return a[3]+'-'+a[2]+'-'+a[1];
+  return ''};
+M.addDias=function(iso,n){var d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+M.fmtData=function(iso){return iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):''};
+M.diasEntre=function(a,b){return Math.round((new Date(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-new Date(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5)};
+var MESN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+M.MESN=MESN;
+M.quinz=function(v){var s=String(v==null?'':v),m=/P\s*([12])/i.exec(s)||/([12])\s*$/.exec(s);return m?'P'+m[1]:''};
+
+/* ---------- CSV ---------- */
+M.parseCSV=function(text,sep){
+  sep=sep||';';var rows=[],row=[],f='',q=false,i=0,n=text.length;
+  if(text.charCodeAt(0)===0xFEFF)i=1;
+  for(;i<n;i++){var c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===sep){row.push(f);f=''}
+    else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}
+    else if(c==='\r'){}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(function(r){return r.length>1||(r.length===1&&r[0]!=='')})};
+function headIdx(h){var m={};h.forEach(function(x,i){var k=norm(x).replace(/\s*\(%\)/,'');if(!(k in m))m[k]=i});return m}
+
+M.mesRef=function(v){var s=String(v==null?'':v).trim(),a;if(/^\d{6}$/.test(s))return s;if(a=/^(\d{4})[-\/](\d{1,2})/.exec(s))return a[1]+('0'+a[2]).slice(-2);if(a=/^(\d{1,2})[-\/](\d{4})/.exec(s))return a[2]+('0'+a[1]).slice(-2);return s};
+/* ---------- leitura do extrato de comissão ----------
+   linha compacta: [0 dataAtiv, 1 ntc, 2 tipoOp, 3 plano, 4 codMobile, 5 mesRef, 6 valido, 7 valor, 8 irreg, 9 arquivo,
+                    10 dataEstorno, 11 pendencia, 12 franquia, 13 quinz, 14 contrato, 15 ntcAnterior, 16 fator, 17 fonte] */
+M.lerExtratoComissao=function(text,fonte){
+  var R=M.parseCSV(text,';');if(R.length<2)throw new Error('O arquivo não tem linhas de dados.');
+  var h=headIdx(R[0]),need=['NUN_NTC','TIPO_OPERACAO','VALIDO_COMISSAO','VALOR_COMISSAO'];
+  need.forEach(function(k){if(!(k in h))throw new Error('Coluna '+k+' não encontrada. Este arquivo é mesmo o extrato detalhado de comissão?')});
+  var g=function(r,k){return k in h?r[h[k]]:''};
+  var out=[],soma=0,franqAlta=0,okF=0,pagasAtiv=0;
+  for(var i=1;i<R.length;i++){var r=R[i];
+    var val=M.numDec(g(r,'VALOR_COMISSAO'),'virgula')||0,fr=M.numDec(g(r,'VALOR_FRANQUIA'),'ponto')||0,fa=M.numDec(g(r,'VALOR_FATOR'),'virgula')||0;
+    var vl=/^t/i.test(String(g(r,'VALIDO_COMISSAO')).trim())?1:0;
+    var tipo=norm(g(r,'TIPO_OPERACAO'));
+    out.push([M.isoDe(g(r,'DATA_ATIVACAO')),stripId(g(r,'NUN_NTC')),tipo,String(g(r,'PLANO')||'').trim(),String(g(r,'COD_MOBILE')||'').trim(),M.mesRef(g(r,'MES_REFERENCIA')),vl,r2(val),String(g(r,'COD_IRREG')||'').trim(),norm(g(r,'ARQUIVO')),M.isoDe(g(r,'DATA_ESTORNO')),String(g(r,'PENDENCIA')||'').trim(),fr,M.quinz(g(r,'COD_QUINZENA')),stripId(g(r,'CONTRATO_EBT_NET')),stripId(g(r,'NTC_ANTERIOR')),fa,norm(g(r,'CLASSIFICACAO_PGTO'))]);
+    soma+=val;if(fr>1000)franqAlta++;
+    if(vl&&!/^ESTORNO|^DEVOLUCAO/.test(tipo)&&fr>0&&fa>0){pagasAtiv++;if(Math.abs(val-fr*fa)<=0.05)okF++}}
+  return {rows:out,log:{linhas:out.length,soma:r2(soma),franqAlta:franqAlta,pctFormula:pagasAtiv?Math.round(okF/pagasAtiv*100):null,pagasAtiv:pagasAtiv}}};
+
+/* ---------- leitura do extrato de rebate ----------
+   [0 codMobile,1 ntc,2 imei,3 dataVenda,4 mesRef,5 rebate,6 margem,7 compra,8 venda,9 codModelo,10 modelo,11 tipoOferta,12 plano,13 tipoOp,14 juros,15 quinz,16 icmsC,17 icmsV,18 mva,19 clube,20 dtDig,21 fonte] */
+M.lerExtratoRebate=function(text,fonte){
+  var R=M.parseCSV(text,';');if(R.length<2)throw new Error('O arquivo não tem linhas de dados.');
+  var h=headIdx(R[0]);['IMEI','VALOR_REBATE','VALOR_MARGEM','TIPO_OFERTA'].forEach(function(k){if(!(k in h))throw new Error('Coluna '+k+' não encontrada. Este arquivo é mesmo o extrato de rebate?')});
+  var g=function(r,k){return k in h?r[h[k]]:''},d=function(r,k){var v=M.numDec(g(r,k),'virgula');return v==null?0:v};
+  var out=[],soma=0;
+  for(var i=1;i<R.length;i++){var r=R[i];
+    out.push([String(g(r,'COD_MOBILE')||'').trim(),stripId(g(r,'NUM_NTC')||g(r,'NUN_NTC')),String(g(r,'IMEI')||'').replace(/'/g,'').trim(),M.isoDe(g(r,'DATA_VENDA')),M.mesRef(g(r,'MES_REFERENCIA')),r2(d(r,'VALOR_REBATE')),r2(d(r,'VALOR_MARGEM')),r2(d(r,'VALOR_COMPRA')),r2(d(r,'VALOR_VENDA')),String(g(r,'COD_MODELO')||'').trim(),String(g(r,'MODELO')||'').trim(),String(g(r,'TIPO_OFERTA')||'').trim(),String(g(r,'PLANO')||'').trim(),norm(g(r,'TIPO_OPERACAO')),r2(d(r,'VALOR_JUROS')),M.quinz(g(r,'COD_QUINZENA')),d(r,'ICMS_COMPRA'),d(r,'ICMS_VENDA'),d(r,'MVA'),r2(d(r,'VLR_CLARO_CLUBE')),M.isoDe(g(r,'DAT_DIGITALIZACAO')),fonte||'']);
+    soma+=d(r,'VALOR_REBATE')}
+  return {rows:out,log:{linhas:out.length,soma:r2(soma)}}};
+
+/* ---------- Controle Celular: leitura de uma matriz (cabeçalho + linhas) ----------
+   Colunas com nome repetido: vale a PRIMEIRA ocorrência. CPF, e-mail e ICCID nunca são lidos. */
+M.CC_COLS=['Loja (Venda)','Data','Tipo de Ativação','Plano/Serviço','NTC','NTC Provisório','Contrato','Vendedor','Comissão','Comissão Res','Assinatura','Combo','Status GED','Situação Residencial','Dt Instalação','IMEI','Descrição do Produto','Valor Venda','Valor Tabela','Desconto 1','Motivo','Custo Compra','Margem','Rebate','Adicional Cartão','Valor Cartão','Par','Loja (Compra)','DAT_DIGITALIZACAO'];
+M.cabecalhoCC=function(head){var m={};head.forEach(function(x,i){var k=norm(x);if(k&&!(k in m))m[k]=i});return m};
+M.temCabecalhoCC=function(head){var m=M.cabecalhoCC(head);return ('TIPO DE ATIVACAO' in m)&&('COMISSAO' in m)&&(('NTC' in m)||('CONTRATO' in m))};
+function txt(v){return v==null?'':String(v).replace(/'/g,'').trim()}
+function nm(v){var n=typeof v==='number'?v:M.numDec(v,'virgula');return n==null||!isFinite(n)?0:r2(n)}
+/* devolve linhas "objeto" do CC (uma por venda/evento), já sem dados pessoais */
+M.lerLinhasCC=function(matriz,aoData){
+  var m=M.cabecalhoCC(matriz[0]),out=[];
+  var c=function(r,nome){var i=m[norm(nome)];return i==null?null:r[i]};
+  for(var i=1;i<matriz.length;i++){var r=matriz[i];if(!r||!r.length)continue;
+    var dt=aoData?aoData(c(r,'Data')):M.isoDe(c(r,'Data'));if(!dt)continue;
+    var tipo=txt(c(r,'Tipo de Ativação'));if(!tipo)continue;
+    out.push({data:dt,loja:txt(c(r,'Loja (Venda)')),tipo:tipo,plano:txt(c(r,'Plano/Serviço')),ntc:stripId(c(r,'NTC')),ntcProv:stripId(c(r,'NTC Provisório')),contrato:stripId(c(r,'Contrato')),vend:txt(c(r,'Vendedor')),
+      com:nm(c(r,'Comissão')),res:nm(c(r,'Comissão Res')),assin:nm(c(r,'Assinatura')),ftot:nm(c(r,'Franquia Total')),combo:txt(c(r,'Combo'))?1:0,ged:txt(c(r,'Status GED')),sit:txt(c(r,'Situação Residencial')),inst:aoData?aoData(c(r,'Dt Instalação')):M.isoDe(c(r,'Dt Instalação')),
+      imei:txt(c(r,'IMEI')),prod:txt(c(r,'Descrição do Produto')),vVenda:nm(c(r,'Valor Venda')),vTab:nm(c(r,'Valor Tabela')),desc1:nm(c(r,'Desconto 1')),motivo:txt(c(r,'Motivo')),custo:nm(c(r,'Custo Compra')),margem:nm(c(r,'Margem')),rebate:nm(c(r,'Rebate')),adCartao:nm(c(r,'Adicional Cartão')),vCartao:nm(c(r,'Valor Cartão')),par:nm(c(r,'Par')),lojaCompra:txt(c(r,'Loja (Compra)'))})}
+  return out};
+
+/* ---------- famílias ---------- */
+var RESID={BL:1,TV:1,FONE:1};M.RESID=RESID;
+M.famCC=function(tipo,plano){
+  var t=norm(tipo),p=norm(plano);
+  if(/^ATIVACAO (CONTROLE|POS|INTERNET|DEPENDENTE)/.test(t)||/^MIGRACAO PRE/.test(t))return 'LINHA';
+  if(t==='ATIVACAO PRE')return 'PRE';
+  if(t==='COMISSOES ADICIONAIS')return /PORTABILIDADE/.test(p)?'PORTAB':'DCC';
+  if(t==='INSTALACAO VIRTUA')return 'BL';
+  if(/^INSTALACAO TV/.test(t))return 'TV';
+  if(t==='INSTALACAO FONE'||t==='FONE FIXO')return 'FONE';
+  if(t==='SERVICOS GERAIS')return /SIMCARD/.test(p)?'SIMCARD':/SEGURO/.test(p)?'SEGURO':'OUTROS';
+  if(t==='TROCA DE APARELHO'||t==='SUBSTITUICAO DE APARELHO')return 'TROCA_APARELHO';
+  if(t==='UPGRADE DE PLANO')return 'TROCA_PLANO';
+  return 'OUTROS'};
+function famServico(arq){
+  if(/TROCA DE SIMCARD/.test(arq))return 'SIMCARD';if(/TROCA DE MSISDN/.test(arq))return 'MSISDN';if(/SEGURO MOVEL/.test(arq))return 'SEGURO';
+  if(/TROCA DE APARELHO/.test(arq))return 'TROCA_APARELHO';if(/TROCA DE TITULARIDADE/.test(arq))return 'TITULARIDADE';return 'TROCA_PLANO'}
+M.famEx=function(tipoOp,arq){
+  var t=norm(tipoOp),a=norm(arq);
+  if(/^ESTORNO/.test(t)||t==='DEVOLUCAO EST')return {fam:'ESTORNO'};
+  if(/^CONTESTACAO/.test(t)){var f='LINHA';
+    if(/BANDA LARGA/.test(t))f='BL';else if(/ TV$/.test(t))f='TV';else if(/FONE/.test(t))f='FONE';else if(/COMISSOES ADICIONAIS/.test(t))f='PORTAB';else if(/SERVICOS/.test(t))f=famServico(a);
+    return {fam:f,origem:'Contestação procedente'}}
+  if(t==='ATIVACAO POS-PAGO'||t==='MIGRACAO PRE-POS'||/^ATIVACAO POS/.test(t)||/^MIGRACAO PRE/.test(t))return {fam:'LINHA'};
+  if(/^ATIVACAO PRE/.test(t))return {fam:'PRE'};
+  if(/COMISSOES ADICIONAIS/.test(t))return {fam:'PORTAB'};
+  if(/BANDA LARGA/.test(t))return {fam:'BL'};
+  if(/(^| )TV( |$)/.test(t))return {fam:'TV'};
+  if(/FONE/.test(t))return {fam:'FONE'};
+  if(/AGREGADOS/.test(t))return {fam:'AGREG'};
+  if(t==='MIGRACAO CONTROLE-CONTA')return {fam:'TROCA_PLANO'};
+  if(t==='TROCA DE PLANO UR')return {fam:'TROCA_PLANO_UR'};
+  if(/^SERVICOS/.test(t))return {fam:famServico(a)};
+  return {fam:'OUTROS'}};
+M.motivoEstorno=function(arq){var a=norm(arq);
+  if(/^INAD/.test(a)){var fa=/INAD_(\d)/.exec(a);return 'Inadimplência'+(fa?' ('+fa[1]+'ª fatura)':'')}if(/^MIGOUT/.test(a))return 'Migração para pré';if(/^DOC_GED/.test(a))return 'Documentação GED irregular';if(/CARROSSEL/.test(a))return 'Carrossel';
+  if(/30 DIAS|60 DIAS_UR|90 DIAS/.test(a))return 'Cancelamento no prazo';if(/DOWNGRADE/.test(a))return 'Downgrade em 90 dias';if(/DEVOLUCAO EST/.test(a))return 'Devolução de estorno (crédito)';return 'Outros estornos'};
+
+/* ---------- prazos ---------- */
+M.prazo=function(dataVendaIso,quinz,cfg){
+  var q=quinz||(+dataVendaIso.slice(8,10)<=15?'P1':'P2');
+  var y=+dataVendaIso.slice(0,4),m=+dataVendaIso.slice(5,7);m++;if(m>12){m=1;y++}
+  var receb=y+'-'+p2(m)+'-'+p2(q==='P1'?cfg.diaP1:cfg.diaP2);
+  return {quinz:q,receb:receb,prazo:M.addDias(receb,cfg.prazoDias)}};
+
+/* ---------- validação da comissão ---------- */
+function ehSingle(f,F){return Math.abs(f-F.sM)<.011||Math.abs(f-F.sR)<.011}
+function ehMulti(f,F){return Math.abs(f-F.mM)<.011||Math.abs(f-F.mR)<.011}
+/* cc: linhas objeto do mês; ext: linhas compactas (vários meses de referência); comp: 'AAAA-MM'; hoje: 'AAAA-MM-DD' */
+M.validarComissao=function(cc,ext,comp,cfg,hoje){
+  cfg=Object.assign({},M.CFG,cfg||{});
+  if(!M.FATORES[cfg.classif]){var cn={};ext.forEach(function(l){if(l[6]&&M.FATORES[l[17]])cn[l[17]]=(cn[l[17]]||0)+1});var best='',bn=0;Object.keys(cn).forEach(function(k){if(cn[k]>bn){bn=cn[k];best=k}});if(best)cfg.classifDetectada=best;cfg.classif=best||'SELECT'}
+  var F=M.FATORES[cfg.classif]||M.FATORES.SELECT,TOL=cfg.tol;
+  var ini=comp+'-01',fim=comp+'-31',mesRefComp=comp.slice(0,4)+comp.slice(5,7);
+  var E=new Map(),keyFams=new Map(),estornos=[],ntcAnt=new Set(),extPorKey=new Map();
+  /* extrato */
+  ext.forEach(function(l){
+    var f=M.famEx(l[2],l[9]);
+    if(f.fam==='ESTORNO'){estornos.push(l);return}
+    var key=RESID[f.fam]?(l[14]||l[1]):l[1];if(!key)return;
+    var k=f.fam+'|'+key,g=E.get(k);
+    if(!g){g={fam:f.fam,key:key,linhas:0,pago:0,nPagas:0,irregs:[],pend:[],fatores:new Set(),franq:0,arquivos:new Set(),quinz:new Set(),meses:new Set(),origem:f.origem||'',ativ:l[0],glosadas:0};E.set(k,g)}
+    g.linhas++;if(l[6]){g.pago+=l[7];g.nPagas++}else{g.glosadas++;if(l[8])g.irregs.push(l[8]);if(l[11])g.pend.push(l[11])}
+    if(l[16])g.fatores.add(l[16]);if(l[12]>g.franq)g.franq=l[12];g.arquivos.add(l[9]);if(l[13])g.quinz.add(l[13]);g.meses.add(l[5]);
+    if(l[15])ntcAnt.add(l[15]);
+    if(!RESID[f.fam]){var s=keyFams.get(key);if(!s){s=new Set();keyFams.set(key,s)}s.add(f.fam)}});
+  /* CC por família+chave */
+  var G=new Map(),semChave=[];
+  cc.forEach(function(r){
+    var fam=M.famCC(r.tipo,r.plano),key=RESID[fam]?(r.contrato||r.ntc):r.ntc;
+    if(!key){semChave.push({r:r,fam:fam});return}
+    var k=fam+'|'+key,g=G.get(k);
+    if(!g){g={fam:fam,key:key,n:0,esp:0,multi:0,franq:0,ged:'',sit:'',inst:'',vend:r.vend,loja:r.loja,data:r.data,ntcProv:'',plano:r.plano,tipo:r.tipo,ntc:r.ntc,contrato:r.contrato,dias:[]};G.set(k,g)}
+    g.n++;g.esp+=r.com+r.res;if(r.combo)g.multi=1;var fq=(r.ftot>0?r.ftot:r.assin);if(fq>g.franq)g.franq=fq;if(r.ged)g.ged=r.ged;if(r.sit)g.sit=r.sit;if(r.inst)g.inst=r.inst;if(r.ntcProv)g.ntcProv=r.ntcProv;if(r.data<g.data)g.data=r.data});
+  var eventos=[];
+  function mk(g){return {fam:g.fam,key:g.key,loja:g.loja,vend:g.vend,data:g.data,tipo:g.tipo,plano:g.plano,ntc:g.ntc,contrato:g.contrato,ntcProv:g.ntcProv,esp:r2(g.esp),pago:0,risco:0,status:'',classe:'',causa:'',motivo:'',acao:'',onde:'',quinz:'',receb:'',prazo:'',proxExtrato:'',nota:'',multi:g.multi,franq:g.franq,lanc:g.n}}
+  G.forEach(function(g){
+    var ev=mk(g),x=E.get(g.fam+'|'+g.key);
+    if(!x&&g.ntcProv){x=E.get(g.fam+'|'+g.ntcProv);if(x)ev.nota='Localizado pelo NTC provisório'}
+    var outra=false;if(!x&&!RESID[g.fam]){var s=keyFams.get(g.key)||(g.ntcProv&&keyFams.get(g.ntcProv));if(s&&s.size)outra=true}
+    ev.pago=x?r2(x.pago):0;
+    var q=x&&x.quinz.size?Array.from(x.quinz)[0]:'';var pz=M.prazo(g.data,q,cfg);ev.quinz=pz.quinz;ev.receb=pz.receb;ev.prazo=pz.prazo;
+    var C=function(status,classe,causa,motivo,acao,risco,onde){ev.status=status;ev.classe=classe;ev.causa=causa;ev.motivo=motivo;ev.acao=acao;ev.risco=r2(risco||0);ev.onde=onde};
+    if(!x){
+      if(outra)C('Localizado em outro tipo de operação','Revisar cadastro','Tipo de operação divergente','O NTC aparece no extrato em outro tipo de operação','Conferir o tipo de operação lançado no CC',g.esp,'No extrato, em outro tipo de evento');
+      else C('Não localizado','','','','',0,'Não aparece em nenhuma linha');
+      if(!x&&outra){var fs=Array.from(keyFams.get(g.key)||keyFams.get(g.ntcProv)||[]);
+        if(g.fam==='PORTAB'){if(fs.indexOf('LINHA')>=0&&E.get('LINHA|'+g.key)&&E.get('LINHA|'+g.key).nPagas>0)C('Localizado em outro tipo de operação','Contestável','Plugin portabilidade ausente','A ativação da linha foi paga, mas o plugin de portabilidade não aparece','Contestar no IW',g.esp,'No extrato, em outro tipo de evento');
+          else C('Localizado em outro tipo de operação',C_REGRA,'Plugin condicionado à ativação','O plugin só é pago se a ativação for paga','Orientar a equipe',g.esp,'No extrato, em outro tipo de evento')}
+        else if(g.fam==='SIMCARD')C('Localizado em outro tipo de operação',C_REGRA,'Paga só o evento principal','Troca de simcard junto com outro evento','Orientar a equipe',g.esp,'No extrato, em outro tipo de evento');
+        else if(g.fam==='PRE')C('Localizado em outro tipo de operação',C_REGRA,'Pré convertido em outro evento','O pré-pago foi convertido em outro evento','Orientar a equipe',g.esp,'No extrato, em outro tipo de evento');
+        else if(g.fam==='DCC')C('Localizado em outro tipo de operação','Não comissionável','Débito automático','Evento não comissionável','Sem ação',0,'No extrato, em outro tipo de evento')}
+      else if(!outra){
+        var inst=g.inst,sit=norm(g.sit);
+        if(RESID[g.fam]&&((inst&&inst>fim)||/^(PENDENCIA|LANCADO|CANCEL)/.test(sit)))C('Não localizado',C_MON,'Aguardando instalação','Instalação ainda não concluída','Acompanhar a instalação',g.esp,'Não aparece em nenhuma linha');
+        else if(g.fam==='DCC')C('Não localizado','Não comissionável','Débito automático','Evento não comissionável','Sem ação',0,'Não aparece em nenhuma linha');
+        else if(g.fam==='PRE')C('Não localizado','Revisar cadastro','Pré não apurado para a loja','A comissão do pré vai para o PDV que faturou o chip','Conferir quem faturou o chip',0,'Não aparece em nenhuma linha');
+        else if(g.esp<=0)C('Não localizado','Sem valor esperado','','','',0,'Não aparece em nenhuma linha');
+        else C('Não localizado',C_MON,'Ainda não apurada pela Claro','Não veio no extrato desta competência','Se não vier no próximo extrato, contestar dentro do prazo',g.esp,'Não aparece em nenhuma linha')}
+    }else{
+      var pago=x.pago,dif=pago-g.esp,F1=Array.from(x.fatores);
+      if(x.nPagas>0){
+        var temSingle=F1.some(function(f){return ehSingle(f,F)}),temMulti=F1.some(function(f){return ehMulti(f,F)});
+        if(g.fam==='PRE'||g.fam==='DCC'||g.esp===0){C('Pago','OK','','','',0,'Pago')}
+        else if(dif<-TOL){ev.status='Pago a menor';
+          var fam=g.fam,resid=!!RESID[fam];var arqP=Array.from(x.arquivos).some(function(a){return /PAGAR/.test(a)});
+          if(g.n>1&&g.n>x.nPagas)C('Pago a menor','Revisar cadastro','Lançamento duplicado no CC','O CC tem mais lançamentos do que linhas pagas','Corrigir o cadastro no CC',0,'Pago a menor');
+          else if((fam==='TV'||fam==='FONE')&&arqP)C('Pago a menor',C_MON,'Parcelamento marca Claro','Parcelamento 30/30/40 conforme as faturas','Acompanhar as próximas faturas',-dif,'Pago a menor');
+          else if(g.multi&&temSingle&&!temMulti&&(fam==='LINHA'||resid))C('Pago a menor','Contestável','Multi pago como Single','O CC marca Multi, mas a Claro pagou o fator Single','Contestar no IW com o print da marcação Multi',-dif,'Pago a menor');
+          else if(g.franq-x.franq>0.5)C('Pago a menor','Contestável','Franquia divergente (Claro < CC)','A franquia paga pela Claro é menor que a do CC','Contestar no IW com o print do plano vigente',-dif,'Pago a menor');
+          else if(fam==='TROCA_PLANO')C('Pago a menor','Contestável','Upgrade pago como downgrade/delta menor','Delta pago menor que o esperado','Contestar no IW com o plano de origem e destino',-dif,'Pago a menor');
+          else C('Pago a menor','Contestável','Outros','Pago menor que o esperado sem causa identificada','Conferir a memória de cálculo (franquia × fator)',-dif,'Pago a menor')}
+        else if(dif>TOL){
+          if(x.franq-g.franq>0.5&&(g.fam==='LINHA'||RESID[g.fam]||g.fam==='TROCA_APARELHO'))C('Pago a maior','CC subestimado','Franquia divergente (CC < Claro)','O CC está com franquia menor que a da Claro','Corrigir o cadastro no CC',0,'Pago');
+          else if(temMulti&&!g.multi)C('Pago a maior','CC subestimado','Multi não marcado no CC','A Claro pagou Multi e o CC não marca Combo','Corrigir o cadastro no CC',0,'Pago');
+          else C('Pago a maior','CC subestimado','Outros','Pago maior que o esperado','Conferir o cadastro no CC',0,'Pago')}
+        else C('Pago correto','OK','','','',0,'Pago')}
+      else{ /* só glosadas */
+        var cod=x.irregs.length?parseInt(x.irregs[0],10):NaN,t=M.IRREG[cod];
+        var ged=norm(g.ged);var gedCO=ged==='CO';
+        var cl,exp,ac;
+        if(cod===98){cl=C_MON;exp='Aguardando digitalização (GED)';ac='Digitalizar o contrato; limite para ficar CO: '+M.fmtData(M.addDias(g.data,25));if(gedCO)ac+=' (o CC já registra GED = CO: avisar a Claro)'}
+        else if((cod===99||cod===97||cod===95)&&gedCO){cl=C_MON;exp='GED regularizado após o fechamento';ac='Acompanhar a próxima quinzena'}
+        else if(t){cl=t[0];exp=t[1];ac=M.ACAO_CLASSE[t[0]]}
+        else{cl=C_AVAL;exp=x.pend[0]||(x.irregs[0]?'Código '+x.irregs[0]+' fora da tabela':'Glosado sem código');ac=M.ACAO_CLASSE[C_AVAL]}
+        C('Glosado',cl,exp,exp,ac,g.esp,'No extrato, glosado')}
+    }
+    if(ev.classe===C_MON){var L='';ext.forEach(function(l){if(l[5]>L)L=l[5]});
+      var ly=L?+L.slice(0,4):+comp.slice(0,4),lm=L?+L.slice(4,6):+comp.slice(5,7);lm++;if(lm>12){lm=1;ly++}var ry=ly,rm=lm+1;if(rm>12){rm=1;ry++}
+      ev.proxExtrato=MESN[lm-1]+' P1 (até '+p2(cfg.diaP1)+'/'+p2(rm)+') e P2 (até '+p2(cfg.diaP2)+'/'+p2(rm)+')'}
+    eventos.push(ev)});
+  semChave.forEach(function(o){var r=o.r,esp=r2(r.com+r.res);
+    eventos.push({fam:o.fam,key:'',loja:r.loja,vend:r.vend,data:r.data,tipo:r.tipo,plano:r.plano,ntc:r.ntc,contrato:r.contrato,ntcProv:'',esp:esp,pago:0,risco:0,status:'Não localizado',classe:'Revisar cadastro',causa:'Sem NTC/contrato no CC',motivo:'A linha do CC não tem NTC nem contrato para cruzar',acao:'Preencher o NTC/contrato no CC',onde:'Sem NTC/contrato no CC',quinz:'',receb:'',prazo:'',proxExtrato:'',nota:'',multi:r.combo,franq:(r.ftot>0?r.ftot:r.assin),lanc:1})});
+  /* extrato sem CC */
+  var ccKeys=new Set();cc.forEach(function(r){[r.ntc,r.ntcProv,r.contrato].forEach(function(k){if(k)ccKeys.add(k)})});
+  var semCC=[];E.forEach(function(g){
+    if(ccKeys.has(g.key)||(g.ativ<ini||g.ativ>fim))return;
+    var ant=false;/* NTC anterior */
+    if(g.nPagas+g.glosadas===0)return;
+    semCC.push({fam:g.fam,key:g.key,data:g.ativ,pago:r2(g.pago),linhas:g.linhas,arquivos:Array.from(g.arquivos).join(', '),quinz:Array.from(g.quinz).join('/')})});
+  /* estornos */
+  var est=estornos.filter(function(l){return l[0]>=ini&&l[0]<=fim}).map(function(l){return {data:l[0],ntc:l[1],tipoOp:l[2],arquivo:l[9],motivo:M.motivoEstorno(l[9]||l[2]),valor:l[7],debitado:l[6]?1:0,mesRef:l[5],quinz:l[13]}});
+  /* pagos com atraso (vendas anteriores ao início da competência, pagas no ciclo da competência) */
+  var atraso=[];ext.forEach(function(l){if(l[5]!==mesRefComp)return;var f=M.famEx(l[2],l[9]);if(f.fam==='ESTORNO'||!l[6]||!l[0]||l[0]>=ini)return;atraso.push({data:l[0],ntc:l[1]||l[14],fam:f.fam,valor:l[7],quinz:l[13]})});
+  /* resumo */
+  var S={esperado:0,pago:0,contestavel:0,nContest:0,monitor:0,nMonitor:0,estDeb:0,estPrev:0,atraso:0,totalExtrato:0,porClasse:{},porCausa:{},porLoja:{},nEventos:eventos.length};
+  eventos.forEach(function(e){S.esperado+=e.esp;S.pago+=e.pago;
+    if(e.classe==='Contestável'){S.contestavel+=e.risco;S.nContest++}
+    if(e.classe===C_MON){S.monitor+=e.risco;S.nMonitor++}
+    if(e.risco>0){S.porClasse[e.classe]=(S.porClasse[e.classe]||0)+e.risco}
+    if(e.risco>0&&e.causa){var o=S.porCausa[e.causa]||(S.porCausa[e.causa]={n:0,v:0,classe:e.classe});o.n++;o.v+=e.risco}
+    var L=S.porLoja[e.loja||'(sem loja)']||(S.porLoja[e.loja||'(sem loja)']={esp:0,pago:0,cont:0,mon:0,perda:0});
+    L.esp+=e.esp;L.pago+=e.pago;if(e.classe==='Contestável')L.cont+=e.risco;if(e.classe===C_MON)L.mon+=e.risco;if(e.classe===C_PERDA)L.perda+=e.risco});
+  est.forEach(function(e){if(e.debitado)S.estDeb+=e.valor;else S.estPrev+=e.valor});
+  atraso.forEach(function(a){S.atraso+=a.valor});
+  ext.forEach(function(l){if(l[5]===mesRefComp&&l[6])S.totalExtrato+=l[7]});
+  ['esperado','pago','contestavel','monitor','estDeb','estPrev','atraso','totalExtrato'].forEach(function(k){S[k]=r2(S[k])});
+  return {eventos:eventos,semCC:semCC,estornos:est,atraso:atraso,resumo:S,cfg:cfg}};
+
+/* planilha de contestação do IW (17 colunas, sem CPF) */
+M.EVIDENCIA={'Multi pago como Single':'Print da marcação Multi (Purple) no sistema até a quinzena seguinte','Franquia divergente (Claro < CC)':'Print do plano/preço de tabela vigente na data da ativação','Plugin portabilidade ausente':'Comprovante da portabilidade concluída (ABR) + contrato com nº portado e provisório','Upgrade pago como downgrade/delta menor':'Print do plano de origem e destino com franquias e termo de fidelização','Ainda não apurada pela Claro':'Contrato/print do sistema de vendas com data, NTC/contrato e código mobile','Aguardando digitalização (GED)':'Print do GED com status CO e data de recebimento'};
+M.linhasContestacao=function(eventos,comp,parceiro){
+  var cont=eventos.filter(function(e){return e.classe==='Contestável'}).sort(function(a,b){return b.risco-a.risco});
+  var cab=['Ciclo de apuração','Código Mobile da Venda','Loja','Tipo do Evento','Tipo de Operação','Plano','Data','NTC / Contrato','NTC provisório','Vendedor','Valor esperado','Valor pago','Valor a contestar','Causa','Justificativa','Evidência a anexar','Prazo IW (D+60)'];
+  var linhas=cont.map(function(e){return [comp.replace('-','/')+' '+e.quinz,'',e.loja,RESID[e.fam]?'RESIDENCIAL':'MÓVEL',e.tipo,e.plano,M.fmtData(e.data),e.key,e.ntcProv||'',e.vend,e.esp,e.pago,e.risco,e.causa,e.motivo,M.EVIDENCIA[e.causa]||'Memória de cálculo (franquia × fator) + contrato',M.fmtData(e.prazo)]});
+  return [cab].concat(linhas)};
+
+/* ====================================================================
+   REBATE
+   ==================================================================== */
+M.margemPct=function(modelo,oferta,preMsg){
+  var o=String(oferta||'').toUpperCase(),mf=/_MF(\d+(?:[.,]\d+)?)%/.exec(o);
+  if(mf)return parseFloat(mf[1].replace(',','.'))/100;
+  if(preMsg)return .10;
+  var m=norm(modelo),w=/AP (?:5G|4G)\s+(\S+)/.exec(m),fab=w?w[1]:(m.split(' ')[1]||'');
+  if(/APPLE|IPHONE/.test(fab+' '+m))return .15;if(/MOTOROLA|MOTO/.test(fab))return .20;return .25};
+M.jurosPct=function(oferta){var j=/_JUROS(\d+(?:[.,]\d+)?)%/.exec(String(oferta||'').toUpperCase());return j?parseFloat(j[1].replace(',','.'))/100:0};
+M.ofertaBase=function(oferta){return String(oferta||'').toUpperCase().replace(/_JUROS\d+(?:[.,]\d+)?%/,'').replace(/_MF\d+(?:[.,]\d+)?%/,'').replace(/_COMBO/,'').replace(/_CLARO_CLUBE/,'')};
+/* classe da oferta (automática) */
+M.classeOferta=function(nome,valor){
+  var n=String(nome||'').toUpperCase().trim();
+  if(/^DEV_RETOMADA/.test(n))return {c:'DEV_RETOMADA',dre:'fora'};
+  if(/RETOMADA/.test(n))return {c:'RETOMADA',dre:'fora'};
+  if(/^DEV_CLAWBACK|^ISENCAO_MARGEM_INADIMPLENCIA|^REVERSAO_CONTRATO_REGULARIZADO_FORA_PRAZO/.test(n))return {c:'REVERSAO'};
+  if(/^CLAWBACK_|^CONTRATO_DIGITALIZADO_FORA_PRAZO|^RECALCULO_CONTRATO|^REVERSAO_CONTRATO_NAO_REGULARIZADO|^BATISMO/.test(n)){if(valor>0)return {c:'NOVA',aviso:'sinal diferente do esperado'};return {c:'ESTORNO'}}
+  if(/ COM\d+$/.test(n))return {c:'CONTESTACAO'};
+  if(/^(CONSUMO|UPGRADE|CONT_UPGRADE|PORTABILIDADE|TRADE_IN|OFERTA_ESPECIAL|CONT_|PRE_)/.test(n)||/CONSUMO|UPGRADE|PORTABILIDADE|TRADE_IN|OFERTA_ESPECIAL/.test(n))return {c:'VENDA'};
+  return {c:'NOVA'}};
+M.natureza=function(l){
+  var oferta=String(l[11]||'').toUpperCase(),t=l[13];
+  if(/^DEV_RETOMADA/.test(oferta))return 'Devolução de retomada';
+  if(/^DEV_CLAWBACK/.test(oferta))return 'Devolução de estorno';
+  if(/^ESTORNO/.test(t)||/^(CLAWBACK|RETOMADA|BATISMO|REVERSAO|RECALCULO)/.test(oferta))return 'Estorno';
+  if(/^CONTESTACAO/.test(t))return 'Contestação';
+  if(/^ATIVACAO/.test(t))return 'Venda';return 'Outro'};
+M.motivoEstornoReb=function(oferta,tipoOp){var o=String(oferta||'').toUpperCase();
+  if(/^DEV_CLAWBACK/.test(o))return 'Devolução de estorno';
+  var m=/CLAWBACK_INADIMPLENCIA_(\d)/.exec(o);if(m)return 'Inadimplência na '+m[1]+'ª fatura ('+({1:80,2:60,3:50}[m[1]]||'')+'% da margem)';
+  if(/CARROSSEL/.test(o))return 'Carrossel (100% da margem)';if(/FRAUDE/.test(o))return 'Fraude (100% da margem)';if(/RETOMADA/.test(o))return 'Aparelho não vendido em 180 dias (retomada)';if(/BATISMO/.test(o))return 'Mais de 2 aparelhos no mesmo NTC em 30 dias';
+  if(/REVERSAO_CONTRATO/.test(o))return 'Contrato fora do prazo, não regularizado ou não localizado';if(/RECALCULO_CONTRATO/.test(o))return 'Recálculo no pré por falha de contrato';return 'Estorno'};
+var limpaImei=function(s){return String(s||'').replace(/\D/g,'')};
+M.imeiArredondado=function(s){var d=limpaImei(s);return d.length>0&&(d.length<15||/00000000$/.test(d))};
+/* valida uma venda de aparelho do extrato de rebate */
+M.validarVenda=function(l){
+  var pre=/PRE/.test(l[13])&&!/POS/.test(l[13]);
+  var venda=l[8],clube=l[19],tabela=r2(venda+clube),carr=/CARROSSEL/i.test(String(l[11])),pct=carr?0:M.margemPct(l[10],l[11],pre),mEsp=carr?0:r2(Math.max(venda*pct,25)),jp=M.jurosPct(l[11]);
+  var alertas=[],teto=r2(jp*venda),parcelado=jp>0&&l[14]>0?r2(l[14]/jp):0;
+  var formula=r2(l[7]-(venda-l[6])+l[14]),difM=r2(l[6]-mEsp),difR=r2(l[5]-formula);
+  var div=false;
+  if(Math.abs(difM)>0.05){alertas.push('Margem paga R$ '+l[6].toFixed(2)+' ≠ esperada R$ '+mEsp.toFixed(2));div=true}
+  if(Math.abs(difR)>0.05){alertas.push('Rebate pago R$ '+l[5].toFixed(2)+' ≠ fórmula R$ '+formula.toFixed(2));div=true}
+  if(jp>0&&Math.abs(l[14]-teto)>0.05){alertas.push('Juros pagos R$ '+l[14].toFixed(2)+' ≠ '+Math.round(jp*1000)/10+'% do valor de venda (R$ '+teto.toFixed(2)+')');div=true}
+  if(carr&&l[6]!==0){alertas.push('Oferta Carrossel: margem deve ser zero');div=true}
+  var at=false;
+  if(pre&&l[14]>0){alertas.push('Juros em pré-pago');at=true}
+  if((l[16]||0)!==0||(l[17]||0)!==0||(l[18]||0)!==0){alertas.push('Operação com ICMS/MVA: conferir pela fórmula interestadual');at=true}
+  var jDif=jp>0?r2(teto-l[14]):0;return {jurosDif:jDif,pct:pct,margemEsp:mEsp,margem:l[6],juros:l[14],jurosPct:jp,teto:teto,parcelado:parcelado,tabela:tabela,formula:formula,ganho:r2(l[6]+l[14]),rebate:l[5],alertas:alertas,status:div?'Divergente':at?'Atenção':'OK',pre:pre}};
+
+/* processa o rebate de um mês de referência.
+   reb: linhas compactas de TODOS os meses carregados; mes: 'AAAAMM'; ccAll: linhas do CC dos meses vizinhos; hoje: iso */
+M.processarRebate=function(reb,mes,ccAll,hoje){
+  var doMes=reb.filter(function(l){return l[4]===mes}),vendasMes=doMes.filter(function(l){return M.natureza(l)==='Venda'});
+  /* índice do CC: aparelhos pelo IMEI (15 dígitos) e pelo NTC */
+  var porImei=new Map(),porNtc=new Map();
+  ccAll.forEach(function(r){if(!/^AP /i.test(r.prod)||!(r.vVenda>0))return;var im=limpaImei(r.imei);if(im.length>=15){var a=porImei.get(im);if(!a){a=[];porImei.set(im,a)}a.push(r)}
+    var k=r.ntc||r.contrato;if(k){var b=porNtc.get(k);if(!b){b=[];porNtc.set(k,b)}b.push(r)}});
+  function achar(l){var im=limpaImei(l[2]),c=[];
+    if(im.length>=15)c=porImei.get(im.slice(0,15))||[];
+    if(!c.length&&l[1])c=porNtc.get(l[1])||[];
+    if(!c.length)return null;
+    if(c.length===1)return c[0];
+    var best=null,bd=1e9;c.forEach(function(r){var d=Math.abs(M.diasEntre(r.data,l[3]||r.data));if(d<bd){bd=d;best=r}});return best}
+  var linhas=[],cont=[],res={troca:0,trocaFat:0,trocaMarg:0,trocaDesc:0,trocaRebate:0,clube:0,vendas:0,fat:0,margem:0,juros:0,rebateLiq:0,estDeb:0,retomadas:0,retomSaldo:0,estPrev:0,contestPagas:0,contestVal:0,devEst:0,semLoja:0,naoClassificadas:[]};
+  var vendasMesTem=vendasMes.length>0;
+  res.rebateLiq=r2(doMes.reduce(function(a,l){return a+l[5]},0));
+  /* estornos previstos: linhas "ESTORNO REFERENTE MM/AAAA" de meses posteriores que apontam para este mês */
+  var mm=mes.slice(4,6)+'/'+mes.slice(0,4);
+  reb.forEach(function(l){if(l[4]<=mes)return;var t=l[13];if(/^ESTORNO REFERENTE/.test(t)&&t.indexOf(mm)>=0&&!/RETOMADA/.test(String(l[11]).toUpperCase()))res.estPrev+=l[5]});
+  res.estPrev=r2(res.estPrev);
+  doMes.forEach(function(l){
+    var nat=M.natureza(l),co=M.classeOferta(l[11],l[5]),cc=achar(l),ln={l:l,nat:nat,oferta:l[11],loja:cc?cc.loja:'',vend:cc?cc.vend:'',ccRow:cc,sit:'',v:null};
+    ln.troca=/BOOST/i.test(String(l[11]))||!!(cc&&/BOOST|CLARO TROCA/i.test(cc.motivo));ln.clube=(l[19]>0)||/CLARO_CLUBE/i.test(String(l[11]));
+    if(nat==='Venda'){var v=M.validarVenda(l);ln.v=v;if(ln.troca){res.troca++;res.trocaFat+=l[8];res.trocaMarg+=l[6];res.trocaRebate+=l[5];if(cc&&cc.desc1>0)res.trocaDesc+=cc.desc1}if(ln.clube)res.clube++;res.vendas++;res.fat+=l[8];res.margem+=l[6];res.juros+=l[14];
+      if(!cc){ln.sit='Não encontrado no CC';res.semLoja++}
+      else if(cc.data.slice(0,7)!==l[3].slice(0,7)&&l[3])ln.sit='Venda de outro mês';
+      else ln.sit=v.status==='Divergente'?'A contestar':v.status==='Atenção'?'A conferir':'OK';
+      if(cc&&/BOOST/i.test(cc.motivo))ln.sit=ln.sit==='OK'?'Claro Troca':ln.sit;
+      if(cc&&cc.motivo&&/PROMO/i.test(cc.motivo)&&/Divergente|A contestar/.test(ln.sit)===false)ln.sit=ln.sit==='OK'?'Promoção da loja':ln.sit;
+      if(v.status==='Divergente')cont.push(ln)}
+    else if(nat==='Estorno'||nat==='Devolução de estorno'||nat==='Devolução de retomada'){
+      var retom=/RETOMADA/.test(String(l[11]).toUpperCase());
+      if(retom){res.retomadas++;res.retomSaldo+=l[5];ln.sit='Retomada (fora do ganho)'}
+      else if(nat==='Devolução de estorno'){res.devEst+=l[5];res.estDeb+=l[5];ln.sit='Devolução de estorno (crédito)'}
+      else{res.estDeb+=l[5];ln.sit=vendasMesTem?'Debitado no mês':'Previsto (debita em 60 dias)'}
+      ln.motivoEst=M.motivoEstornoReb(l[11],l[13])}
+    else if(nat==='Contestação'){res.contestPagas++;res.contestVal+=l[5];ln.sit='Contestação paga'}
+    if(co.c==='NOVA'&&res.naoClassificadas.indexOf(l[11])<0)res.naoClassificadas.push(l[11]);
+    linhas.push(ln)});
+  ['trocaFat','trocaMarg','trocaDesc','trocaRebate','fat','margem','juros','estDeb','retomSaldo','contestVal','devEst'].forEach(function(k){res[k]=r2(res[k])});
+  res.ganho=r2(res.margem+res.juros);res.ticket=res.vendas?r2(res.fat/res.vendas):0;
+  /* conferência CC x rebate */
+  var conf={boostPerdido:[],semRebate:[],semCC:[],jurosMenor:[],preco:[],boost:[],rebateDif:[],outroMes:[]};
+  var reb2imei=new Set(),reb2ntc=new Set();reb.forEach(function(l){if(M.natureza(l)!=='Venda')return;var im=limpaImei(l[2]);if(im.length>=15)reb2imei.add(im.slice(0,15));if(l[1])reb2ntc.add(l[1])});
+  var mesIso=mes.slice(0,4)+'-'+mes.slice(4,6);
+  ccAll.forEach(function(r){if(!/^AP /i.test(r.prod)||!(r.vVenda>0)||r.data.slice(0,7)!==mesIso)return;
+    var im=limpaImei(r.imei),ok=(im.length>=15&&reb2imei.has(im.slice(0,15)))||((r.ntc||r.contrato)&&reb2ntc.has(r.ntc||r.contrato));
+    if(!ok){var d=M.diasEntre(r.data,hoje);conf.semRebate.push({r:r,dias:d,situacao:d>45?'Possível perda':'Aguardando rebate',aviso:M.imeiArredondado(r.imei)?'IMEI arredondado no Controle Celular — exportar com a coluna IMEI como texto':''})}});
+  linhas.forEach(function(ln){if(ln.nat!=='Venda')return;
+    if(!ln.ccRow){conf.semCC.push(ln);return}
+    var r=ln.ccRow,l=ln.l;
+    if(r.data.slice(0,7)!==mesIso){conf.outroMes.push(ln)}
+    if(r.adCartao-l[14]>0.05)conf.jurosMenor.push({ln:ln,cc:r.adCartao,pago:l[14],dif:r2(l[14]-r.adCartao)});
+    if(Math.abs(r.vVenda-l[8])>0.05){var promo=!r.motivo||/PROMO/i.test(r.motivo);if(!/BOOST/i.test(r.motivo)||!(r.desc1>0&&Math.abs(l[8]-(r.vVenda+r.desc1))<=0.05))conf.preco.push({ln:ln,cc:r.vVenda,rebate:l[8],dif:r2(l[8]-r.vVenda),promo:promo,chip:/SIM ?CARD/i.test(r.motivo)})}
+    if(/BOOST/i.test(r.motivo)&&r.desc1>0&&Math.abs(l[8]-(r.vVenda+r.desc1))<=0.05&&Math.abs(l[8]-r.vVenda)>0.05){conf.boostPerdido.push({ln:ln,desc:r.desc1,ccVenda:r.vVenda,rebVenda:l[8]})}
+    if(/BOOST/i.test(r.motivo)){var dg=l[20],atraso=dg?M.diasEntre(r.data,dg):null;if(!dg||atraso>10)conf.boost.push({ln:ln,valor:r.desc1,dig:dg,atraso:atraso})}
+    var esp=r2(r.rebate+r.adCartao);if(Math.abs(esp-l[5])>0.05)conf.rebateDif.push({ln:ln,cc:esp,pago:l[5],dif:r2(l[5]-esp)})});
+  /* por loja da venda */
+  var porLoja={};linhas.forEach(function(ln){var k=ln.loja||'(sem loja de venda)';var o=porLoja[k]||(porLoja[k]={ap:0,margem:0,juros:0,deb:0,retom:0,estPrev:0});
+    if(ln.nat==='Venda'){o.ap++;o.margem+=ln.l[6];o.juros+=ln.l[14]}else if(ln.nat==='Estorno'||ln.nat==='Devolução de estorno'||ln.nat==='Devolução de retomada'){if(/RETOMADA/.test(String(ln.l[11]).toUpperCase()))o.retom+=ln.l[5];else o.deb+=ln.l[5]}});
+  Object.keys(porLoja).forEach(function(k){['margem','juros','deb','retom'].forEach(function(f){porLoja[k][f]=r2(porLoja[k][f])});porLoja[k].ganho=r2(porLoja[k].margem+porLoja[k].juros)});
+  return {res:res,linhas:linhas,contestar:cont,conf:conf,porLoja:porLoja,tem:doMes.length>0}};
+
+
+/* ====================================================================
+   ESTORNOS POR VENDEDOR
+   O extrato traz o NTC e a data da venda estornada; o vendedor vem do Controle Celular do mês da venda.
+   ==================================================================== */
+M.motivoEstornoLinha=function(l){var a=norm(l[9]);if(/^DEVOLUCAO/.test(a)||norm(l[2])==='DEVOLUCAO EST')return 'Devolução de estorno (crédito)';return M.motivoEstorno(a)};
+/* ext: linhas compactas do extrato de comissão; ccAll: linhas do CC dos meses das vendas estornadas */
+M.atribuirEstornos=function(ext,ccAll){
+  var idx=new Map();
+  ccAll.forEach(function(r){[r.ntc,r.contrato,r.ntcProv].forEach(function(k){if(k&&k!=='0'){var a=idx.get(k);if(!a){a=[];idx.set(k,a)}a.push(r)}})});
+  var out=[],seen=new Set();
+  ext.forEach(function(l){
+    if(M.famEx(l[2],l[9]).fam!=='ESTORNO')return;
+    var sig=JSON.stringify(l.slice(0,17));if(seen.has(sig))return;seen.add(sig);
+    var key=(l[1]&&l[1]!=='0')?l[1]:(l[14]||'');
+    var c=(key&&idx.get(key))||(l[14]&&idx.get(l[14]))||[],best=null,bd=1e9;
+    c.forEach(function(r){var d=Math.abs(M.diasEntre(r.data,l[0]||r.data));if(d<bd){bd=d;best=r}});
+    var futuro=!l[6]&&(/DEBITAR/.test(norm(l[11]))||String(l[8])==='205');
+    out.push({dv:l[0],ntc:key,tipoOp:l[2],arquivo:l[9],motivo:M.motivoEstornoLinha(l),valor:l[7],futuro:futuro?1:0,debitado:l[6]?1:0,mesRef:l[5],dataEst:l[10]||'',
+      credito:(l[7]>0)?1:0,vend:best&&bd<=10?best.vend:'',loja:best&&bd<=10?best.loja:'',tipo:best&&bd<=10?best.tipo:'',plano:best&&bd<=10?best.plano:(l[3]||''),
+      franq:best&&bd<=10?(best.ftot>0?best.ftot:best.assin):0,com:best&&bd<=10?M.r2(best.com+best.res):0,mu:best&&bd<=10?(best.combo?1:0):0,achou:!!(best&&bd<=10)})});
+  return out};
+M.agruparPorVendedor=function(linhas){
+  var g={};linhas.forEach(function(e){var k=e.vend||'(vendedor não identificado)',o=g[k]||(g[k]={vend:k,loja:e.loja||'',n:0,valor:0,ident:!!e.vend,linhas:[]});o.n++;o.valor=M.r2(o.valor+e.valor);o.linhas.push(e);if(!o.loja&&e.loja)o.loja=e.loja});
+  return Object.keys(g).map(function(k){return g[k]}).sort(function(a,b){return a.valor-b.valor})};
+
+return M})();
+if(typeof module!=='undefined')module.exports=MOTOR;
+
+</script>
+<script>
+(function(){
+var P=parent.__painel,M=MOTOR;
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var brl=function(v){return (v<0?'-':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
+var num=function(v){return Number(v||0).toLocaleString('pt-BR')};
+var ST={mod:'com',comp:'',cfg:Object.assign({},M.CFG),idx:{hashes:{}},meses:{cc:[],ext:[],reb:[]},cacheCC:{},cacheExt:{},cacheReb:{},res:null,fClasse:'',fLoja:'',busca:'',fPraz:''};
+var HOJE=(function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)})();
+var CCK=['data','loja','tipo','plano','ntc','ntcProv','contrato','vend','com','res','assin','combo','ged','sit','inst','imei','prod','vVenda','vTab','desc1','motivo','custo','margem','rebate','adCartao','vCartao','par','lojaCompra','ftot'];
+function cc2a(r){return CCK.map(function(k){return r[k]})}
+function a2cc(a){var o={};CCK.forEach(function(k,i){o[k]=a[i]});return o}
+function msg(el,t,c){el.insertAdjacentHTML('beforeend','<div class="msg '+(c||'')+'">'+t+'</div>')}
+function mesAdd(ym,n){var y=+ym.slice(0,4),m=+ym.slice(5,7)+n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+('0'+m).slice(-2)}
+function ymRef(ym){return ym.replace('-','')}
+function refYm(r){return r.slice(0,4)+'-'+r.slice(4,6)}
+function nomeMes(ym){return M.MESN[+ym.slice(5,7)-1]+'/'+ym.slice(0,4)}
+
+/* ---------- armazenamento ---------- */
+async function listar(){var ks=await P.validadorListar();var m={cc:[],ext:[],reb:[]};ks.forEach(function(k){var a=/^validador-(cc|ext|reb):(\d{4}-\d{2})$/.exec(k);if(a)m[a[1]].push(a[2])});Object.keys(m).forEach(function(k){m[k].sort()});ST.meses=m}
+async function lerCC(ym){if(ST.cacheCC[ym]!==undefined)return ST.cacheCC[ym];var d=await P.validadorLer('validador-cc:'+ym);return ST.cacheCC[ym]=d&&d.rows?d.rows.map(a2cc):[]}
+async function lerExt(ym){if(ST.cacheExt[ym]!==undefined)return ST.cacheExt[ym];var d=await P.validadorLer('validador-ext:'+ym);return ST.cacheExt[ym]=d&&d.rows?d.rows:[]}
+async function lerReb(ym){if(ST.cacheReb[ym]!==undefined)return ST.cacheReb[ym];var d=await P.validadorLer('validador-reb:'+ym);return ST.cacheReb[ym]=d&&d.rows?d.rows:[]}
+async function carregarBasico(){
+  try{var c=await P.validadorLer('validador-cfg');if(c)ST.cfg=Object.assign({},M.CFG,c)}catch(e){}
+  try{var i=await P.validadorLer('validador-idx');if(i&&i.hashes)ST.idx=i}catch(e){}
+  await listar()}
+
+/* ---------- leitura de arquivos ---------- */
+async function sha(buf){var h=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(h)).map(function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}
+function decodeTxt(buf){var t=new TextDecoder('utf-8',{fatal:false}).decode(buf);if(t.indexOf('\uFFFD')>=0)t=new TextDecoder('iso-8859-1').decode(buf);return t}
+function dataXls(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date){var d=new Date(v.getTime()+12*3600*1000);return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2)}
+  if(typeof v==='number'){var o=XLSX.SSF.parse_date_code(v);return o?o.y+'-'+('0'+o.m).slice(-2)+'-'+('0'+o.d).slice(-2):''}
+  return M.isoDe(v)}
+async function enviar(files,el){
+  var modo=($('#modoCC')||{}).value||'subst';
+  for(var f of files){
+    try{
+      var buf=await f.arrayBuffer(),h=await sha(buf);
+      if(ST.idx.hashes[h]){msg(el,'<b>'+esc(f.name)+'</b>: este arquivo já foi enviado em '+esc(ST.idx.hashes[h].em)+' ('+esc(ST.idx.hashes[h].tipo)+'). Nada foi alterado.','av');continue}
+      var ext=(f.name.split('.').pop()||'').toLowerCase(),tipo,info;
+      if(ext==='xlsx'||ext==='xls'||ext==='xlsm'){
+        var wb=XLSX.read(buf,{type:'array',cellDates:true}),mat=null;
+        for(var sn of wb.SheetNames){var m=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null,blankrows:false});if(m.length>1&&m[0]&&M.temCabecalhoCC(m[0])){mat=m;break}}
+        if(!mat)throw new Error('Não achei uma aba com as colunas "Tipo de Ativação", "Comissão" e "NTC". Este arquivo é o Controle Celular?');
+        var linhas=M.lerLinhasCC(mat,dataXls),porMes={};
+        linhas.forEach(function(r){var k=r.data.slice(0,7);(porMes[k]=porMes[k]||[]).push(r)});
+        var ms=Object.keys(porMes).sort();
+        for(var ym of ms){
+          var novo=porMes[ym],fin=novo;
+          if(modo==='incr'){var ex=await lerCC(ym),seen=new Set(ex.map(function(r){return JSON.stringify(cc2a(r))}));fin=ex.concat(novo.filter(function(r){return !seen.has(JSON.stringify(cc2a(r)))}))}
+          await P.validadorSalvar('validador-cc:'+ym,{rows:fin.map(cc2a),n:fin.length});ST.cacheCC[ym]=fin}
+        tipo='Controle Celular';info=linhas.length+' linhas em '+ms.length+' mês(es): '+ms.map(nomeMes).join(', ');
+        var arred=linhas.filter(function(r){return M.imeiArredondado(r.imei)&&r.prod}).length;
+        if(arred)msg(el,'Aviso: '+arred+' IMEI(s) parecem arredondados (perda de dígitos no Excel). Exporte o Controle Celular com a coluna IMEI como texto para o cruzamento com o rebate ficar exato.','av');
+      }else{
+        var txt=decodeTxt(buf),head=(txt.split('\n')[0]||'').toUpperCase(),res,pfx,store;
+        if(head.indexOf('VALOR_REBATE')>=0){res=M.lerExtratoRebate(txt,'');pfx='validador-reb:';tipo='Extrato de rebate'}
+        else if(head.indexOf('VALIDO_COMISSAO')>=0){res=M.lerExtratoComissao(txt,'');pfx='validador-ext:';tipo='Extrato de comissão'}
+        else throw new Error('Não reconheci este CSV. Envie o extrato de comissão (detalhado) ou o extrato de rebate.');
+        var pm={};res.rows.forEach(function(r){var ref=r[4]!==undefined&&tipo==='Extrato de rebate'?r[4]:r[5];if(!/^\d{6}$/.test(ref))ref='000000';(pm[ref]=pm[ref]||[]).push(r)});
+        var refs=Object.keys(pm).sort();
+        for(var ref of refs){var ym2=refYm(ref);
+          var cur=tipo==='Extrato de rebate'?await lerReb(ym2):await lerExt(ym2),seen2=new Set(cur.map(function(r){return JSON.stringify(r.slice(0,21))})),add=pm[ref].filter(function(r){var k=JSON.stringify(r.slice(0,21));if(seen2.has(k))return false;seen2.add(k);return true});
+          var tot=cur.concat(add);await P.validadorSalvar(pfx+ym2,{rows:tot,n:tot.length});
+          if(tipo==='Extrato de rebate')ST.cacheReb[ym2]=tot;else ST.cacheExt[ym2]=tot}
+        info=res.log.linhas+' linhas, soma '+brl(res.log.soma)+', referência '+refs.map(function(r){return nomeMes(refYm(r))}).join(', ');
+        if(tipo==='Extrato de comissão'){if(res.log.franqAlta)msg(el,'Aviso: '+res.log.franqAlta+' linha(s) com franquia acima de R$ 1.000 (possível erro de separador decimal).','av');
+          if(res.log.pctFormula!==null)info+='. Conferência de leitura: '+res.log.pctFormula+'% das linhas pagas batem com franquia × fator'}
+      }
+      ST.idx.hashes[h]={nome:f.name,tipo:tipo,em:HOJE,linhas:0};
+      await P.validadorSalvar('validador-idx',ST.idx);
+      msg(el,'<b>'+esc(f.name)+'</b> ('+tipo+'): '+esc(info)+'. Gravado.','ok');
+    }catch(e){msg(el,'<b>'+esc(f.name)+'</b>: '+esc(e.message||e),'er')}}
+  await listar();montarComp();var g=$('#guard');if(g){g.innerHTML='Já guardado — Controle Celular: '+(ST.meses.cc.map(nomeMes).join(', ')||'nenhum')+' · Extrato de comissão (mês de referência): '+(ST.meses.ext.map(nomeMes).join(', ')||'nenhum')+' · Rebate: '+(ST.meses.reb.map(nomeMes).join(', ')||'nenhum')}render()}
+
+/* ---------- telas ---------- */
+function montarEnv(){
+  var el=$('#env');
+  el.innerHTML='<section><div class="card"><div class="sh"><h2>Enviar arquivos</h2><span class="hint">Pode enviar vários de uma vez. Cada arquivo só entra uma vez.</span></div>'+
+   '<div class="drop" id="drop">Clique ou arraste aqui: <b>Controle Celular (.xlsx)</b>, <b>extrato de comissão (.csv)</b>, <b>extrato de rebate (.csv)</b><input type="file" id="fil" multiple accept=".xlsx,.xls,.xlsm,.csv" hidden></div>'+
+   '<div class="row"><span class="fl">Controle Celular</span><select id="modoCC"><option value="subst">Substituir os meses que vêm no arquivo</option><option value="incr">Somar ao que já existe (sem repetir linha igual)</option></select></div>'+
+   '<div class="hint">CPF, e-mail e ICCID nunca são lidos nem gravados. Os extratos CSV não ficam guardados inteiros: só as linhas necessárias, em formato compacto, por mês.</div><div id="envLog"></div>'+
+   '<div class="hint" id="guard" style="margin-top:8px">Já guardado — Controle Celular: '+(ST.meses.cc.map(nomeMes).join(', ')||'nenhum')+' · Extrato de comissão (mês de referência): '+(ST.meses.ext.map(nomeMes).join(', ')||'nenhum')+' · Rebate: '+(ST.meses.reb.map(nomeMes).join(', ')||'nenhum')+'</div></div></section>';
+  var d=$('#drop'),f=$('#fil');d.onclick=function(){f.click()};
+  d.ondragover=function(e){e.preventDefault();d.classList.add('on')};d.ondragleave=function(){d.classList.remove('on')};
+  d.ondrop=function(e){e.preventDefault();d.classList.remove('on');enviar(Array.from(e.dataTransfer.files),$('#envLog'))};
+  f.onchange=function(){enviar(Array.from(f.files),$('#envLog'));f.value=''}}
+function montarCfg(){
+  var c=ST.cfg,el=$('#cfg');
+  el.innerHTML='<section><div class="card"><div class="sh"><h2>Configuração desta empresa</h2><span class="hint">As regras são as mesmas para todas as empresas; só mudam estes valores.</span></div><div class="row">'+
+  '<label>Classificação do parceiro <select id="cClass">'+'<option value="AUTO"'+(!M.FATORES[c.classif]?' selected':'')+'>Automática (lida do extrato)</option>'+Object.keys(M.FATORES).map(function(k){return '<option'+(c.classif===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>'+
+  '<label>Tolerância (R$) <input type="number" step="0.01" id="cTol" value="'+c.tol+'" style="width:90px"></label>'+
+  '<label>Prazo de contestação (dias) <input type="number" id="cPz" value="'+c.prazoDias+'" style="width:80px"></label>'+
+  '<label>Dia de recebimento P1 <input type="number" id="cP1" value="'+c.diaP1+'" style="width:70px"></label>'+
+  '<label>Dia de recebimento P2 <input type="number" id="cP2" value="'+c.diaP2+'" style="width:70px"></label>'+
+  '<button class="b pri" id="cSalvar">Salvar</button></div><div id="cMsg"></div></div></section>';
+  $('#cSalvar').onclick=async function(){ST.cfg={classif:$('#cClass').value,tol:+$('#cTol').value||1,prazoDias:+$('#cPz').value||60,diaP1:+$('#cP1').value||5,diaP2:+$('#cP2').value||22};
+    try{await P.validadorSalvar('validador-cfg',ST.cfg);$('#cMsg').innerHTML='<div class="msg ok">Configuração salva.</div>';render()}catch(e){$('#cMsg').innerHTML='<div class="msg er">'+esc(e.message||e)+'</div>'}}}
+function montarComp(){
+  var s=$('#selComp'),lst=ST.mod==='com'?ST.meses.cc:ST.mod==='est'?ST.meses.ext.slice():ST.meses.reb.slice(),old=ST.comp;
+  if(ST.mod==='reb'&&!lst.length)lst=ST.meses.cc.slice();
+  lst=lst.slice().sort().reverse();
+  s.innerHTML=lst.length?lst.map(function(m){return '<option value="'+m+'">'+nomeMes(m)+'</option>'}).join(''):'<option value="">(sem arquivos)</option>';
+  ST.comp=lst.indexOf(old)>=0?old:(lst[0]||'');s.value=ST.comp}
+function fold(t,body,aberto,extra){return '<details class="fold"'+(aberto?' open':'')+'><summary><span>'+t+'</span><span class="hint">'+(extra||'')+'</span></summary><div class="in">'+body+'</div></details>'}
+function tabela(cols,rows,max,rc){
+  var h='<div class="scroll"><table><thead><tr>'+cols.map(function(c){return '<th'+(c.n?' class="n"':'')+'>'+esc(c.t)+'</th>'}).join('')+'</tr></thead><tbody>';
+  rows.slice(0,max||500).forEach(function(r){h+='<tr'+(rc&&rc(r)?' class="'+rc(r)+'"':'')+'>'+cols.map(function(c){var v=c.f?c.f(r):r[c.k];return '<td'+(c.n?' class="n"':'')+'>'+(c.raw?v:esc(v==null?'':v))+'</td>'}).join('')+'</tr>'});
+  h+='</tbody></table></div>';if(rows.length>(max||500))h+='<div class="hint">Mostrando '+(max||500)+' de '+rows.length+'. Use o Excel para ver tudo.</div>';return h}
+function baixar(nome,aoa,aba){var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),(aba||'Dados').slice(0,31));var a=XLSX.write(wb,{bookType:'xlsx',type:'array'});var u=URL.createObjectURL(new Blob([a],{type:'application/octet-stream'})),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove()},500)}
+function kpi(l,v,n,c,main){return '<div class="card kpi'+(main?' main':'')+'"><div class="lb">'+l+'</div><div class="v '+(c||'')+'">'+v+'</div><div class="n">'+(n||'')+'</div></div>'}
+function tagClasse(c){var k=c==='Contestável'?'c':c==='Em monitoramento'?'m':c==='OK'?'o':'';return '<span class="tag '+k+'">'+esc(c||'—')+'</span>'}
+function diasPara(iso){return M.diasEntre(HOJE,iso)}
+
+/* ---------- COMISSÃO ---------- */
+async function renderCom(){
+  var out=$('#out');if(!ST.comp){out.innerHTML='<section><div class="msg av">Ainda não há Controle Celular guardado. Clique em <b>Enviar arquivos</b> e envie o Controle Celular (.xlsx) e o extrato de comissão (.csv) do parceiro.</div></section>';return}
+  out.innerHTML='<section><div class="msg">Calculando…</div></section>';
+  var comp=ST.comp,cc=await lerCC(comp),ext=[],mesesExt=[];
+  for(var i=0;i<=5;i++){var ym=mesAdd(comp,i),e=await lerExt(ym);if(e.length){ext=ext.concat(e);mesesExt.push(ym)}}
+  var falta=[];if(!cc.length)falta.push('Controle Celular de '+nomeMes(comp));if(!ext.length)falta.push('extrato de comissão (mês de referência a partir de '+nomeMes(mesAdd(comp,1))+')');
+  var R=M.validarComissao(cc,ext,comp,ST.cfg,HOJE);ST.res=R;var S=R.resumo,h='';
+  if(falta.length)h+='<section><div class="msg av"><b>Incompleto:</b> falta '+falta.join(' e ')+'. Os números abaixo não valem como conferência fechada.</div></section>';
+  else if(mesAdd(comp,1)>HOJE.slice(0,7)){h+='<section><div class="msg av">Competência ainda aberta: o extrato fecha mês a mês, então a conferência fica completa quando os extratos seguintes chegarem.</div></section>'}
+  h+='<section><div class="sh"><h2>Resumo de '+nomeMes(comp)+'</h2><span class="hint">Extratos usados: '+(mesesExt.map(nomeMes).join(', ')||'nenhum')+' · classificação '+esc(R.cfg.classif)+(R.cfg.classifDetectada?' (lida do extrato)':'')+'</span></div><div class="kpis">'+
+   kpi('Esperado pelo Controle Celular',brl(S.esperado),S.nEventos+' eventos')+
+   kpi('Pago pela Claro',brl(S.pago),'sobre os eventos da competência')+
+   kpi('A contestar',brl(S.contestavel),S.nContest+' evento(s) contestável(is)',S.contestavel>0?'r':'',true)+
+   kpi('Em monitoramento',brl(S.monitor),S.nMonitor+' evento(s) a acompanhar','w')+
+   kpi('Estornos debitados',brl(S.estDeb),'no extrato')+kpi('Estornos previstos',brl(S.estPrev),'a debitar em até 60 dias')+kpi('Pagos com atraso',brl(S.atraso),R.atraso.length+' linha(s) de vendas anteriores')+'</div></section>';
+  /* por classe */
+  var cl=Object.keys(S.porClasse).sort(function(a,b){return S.porClasse[b]-S.porClasse[a]});
+  h+=fold('Valor em risco por classe',cl.length?tabela([{t:'Classe',f:function(k){return tagClasse(k)},raw:1},{t:'Valor em risco',n:1,f:function(k){return brl(S.porClasse[k])}}],cl):'<div class="hint">Nada em risco.</div>',false);
+  var ca=Object.keys(S.porCausa).sort(function(a,b){return S.porCausa[b].v-S.porCausa[a].v});
+  h+=fold('Por causa',ca.length?tabela([{t:'Causa',f:function(k){return k}},{t:'Classe',f:function(k){return tagClasse(S.porCausa[k].classe)},raw:1},{t:'Eventos',n:1,f:function(k){return S.porCausa[k].n}},{t:'Valor',n:1,f:function(k){return brl(S.porCausa[k].v)}}],ca):'<div class="hint">Sem causas.</div>',false);
+  var lj=Object.keys(S.porLoja).sort(function(a,b){return S.porLoja[b].cont-S.porLoja[a].cont});
+  h+=fold('Por loja',tabela([{t:'Loja',f:function(k){return k}},{t:'Esperado',n:1,f:function(k){return brl(S.porLoja[k].esp)}},{t:'Pago',n:1,f:function(k){return brl(S.porLoja[k].pago)}},{t:'A contestar',n:1,f:function(k){return brl(S.porLoja[k].cont)}},{t:'Monitorar',n:1,f:function(k){return brl(S.porLoja[k].mon)}},{t:'Perda comercial',n:1,f:function(k){return brl(S.porLoja[k].perda)}}],lj),false);
+  /* fila de contestação */
+  var ct=R.eventos.filter(function(e){return e.classe==='Contestável'}).sort(function(a,b){return a.prazo<b.prazo?-1:1});
+  h+=fold('Fila de contestação',
+   '<div class="row"><span class="fl">Prazo</span><div class="seg" id="segPz">'+[['','Todos'],['v','Vencidas'],['7','Até 7 dias'],['20','Até 20 dias']].map(function(x){return '<button data-p="'+x[0]+'" aria-pressed="'+(ST.fPraz===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><button class="b pri" id="bIW">Baixar planilha para o IW</button></div><div id="tbContest"></div>',ct.length>0,brl(S.contestavel));
+  h+=fold('Fila de monitoramento',tabela([{t:'Loja',k:'loja'},{t:'Data',f:function(e){return M.fmtData(e.data)}},{t:'Tipo',k:'tipo'},{t:'NTC/Contrato',f:function(e){return e.key}},{t:'Motivo',k:'causa'},{t:'Valor',n:1,f:function(e){return brl(e.risco)}},{t:'Próximo extrato',k:'proxExtrato'}],R.eventos.filter(function(e){return e.classe==='Em monitoramento'})),false,brl(S.monitor));
+  /* estornos por motivo */
+  var em={};R.estornos.forEach(function(e){var o=em[e.motivo]||(em[e.motivo]={n:0,deb:0,prev:0});o.n++;if(e.debitado)o.deb+=e.valor;else o.prev+=e.valor});
+  h+=fold('Estornos por motivo',Object.keys(em).length?tabela([{t:'Motivo',f:function(k){return k}},{t:'Linhas',n:1,f:function(k){return em[k].n}},{t:'Debitado',n:1,f:function(k){return brl(em[k].deb)}},{t:'Previsto',n:1,f:function(k){return brl(em[k].prev)}}],Object.keys(em)):'<div class="hint">Nenhum estorno de vendas desta competência.</div>',false);
+  h+=fold('Pagos com atraso',R.atraso.length?tabela([{t:'Data da venda',f:function(a){return M.fmtData(a.data)}},{t:'NTC/Contrato',k:'ntc'},{t:'Tipo',k:'fam'},{t:'Quinzena',k:'quinz'},{t:'Valor',n:1,f:function(a){return brl(a.valor)}}],R.atraso):'<div class="hint">Nenhum.</div>',false);
+  h+=fold('Extrato sem Controle Celular',R.semCC.length?tabela([{t:'Data',f:function(a){return M.fmtData(a.data)}},{t:'NTC/Contrato',k:'key'},{t:'Tipo',k:'fam'},{t:'Pago',n:1,f:function(a){return brl(a.pago)}},{t:'Arquivo(s)',k:'arquivos'}],R.semCC):'<div class="hint">Todas as linhas do extrato desta competência estão no Controle Celular.</div>',false,R.semCC.length+' linha(s)');
+  h+=fold('Todos os eventos',
+   '<div class="row"><input type="search" id="busca" placeholder="Buscar NTC, vendedor, plano…" value="'+esc(ST.busca)+'"><select id="fCl"><option value="">Todas as classes</option>'+Array.from(new Set(R.eventos.map(function(e){return e.classe||'(sem classe)'}))).sort().map(function(c){return '<option'+(ST.fClasse===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><select id="fLj"><option value="">Todas as lojas</option>'+Array.from(new Set(R.eventos.map(function(e){return e.loja}))).sort().map(function(c){return '<option'+(ST.fLoja===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><button class="b" id="bEv">Baixar Excel</button></div><div id="tbEv"></div>',false,R.eventos.length+' eventos');
+  out.innerHTML=h;
+  function pintaContest(){var f=ct.filter(function(e){var d=diasPara(e.prazo);return ST.fPraz===''||(ST.fPraz==='v'&&d<0)||(ST.fPraz==='7'&&d>=0&&d<=7)||(ST.fPraz==='20'&&d>=0&&d<=20)});
+    $('#tbContest').innerHTML=tabela([{t:'Loja',k:'loja'},{t:'Data',f:function(e){return M.fmtData(e.data)}},{t:'NTC/Contrato',f:function(e){return e.key}},{t:'Vendedor',k:'vend'},{t:'Causa',k:'causa'},{t:'Esperado',n:1,f:function(e){return brl(e.esp)}},{t:'Pago',n:1,f:function(e){return brl(e.pago)}},{t:'A contestar',n:1,f:function(e){return brl(e.risco)}},{t:'Prazo IW',f:function(e){var d=diasPara(e.prazo);return M.fmtData(e.prazo)+' <span class="tag '+(d<0?'c':d<=7?'m':'')+'">'+(d<0?'vencido':d+' d')+'</span>'},raw:1}],f)}
+  pintaContest();
+  document.querySelectorAll('#segPz button').forEach(function(b){b.onclick=function(){ST.fPraz=b.dataset.p;document.querySelectorAll('#segPz button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});pintaContest()}});
+  $('#bIW').onclick=function(){baixar('Contestacao_IW_'+comp+'.xlsx',M.linhasContestacao(R.eventos,comp),'Contestação')};
+  function pintaEv(){var q=M.norm(ST.busca),f=R.eventos.filter(function(e){return(!ST.fClasse||(e.classe||'(sem classe)')===ST.fClasse)&&(!ST.fLoja||e.loja===ST.fLoja)&&(!q||M.norm([e.key,e.ntc,e.vend,e.plano,e.tipo,e.causa].join(' ')).indexOf(q)>=0)}).sort(function(a,b){return b.risco-a.risco});
+    $('#tbEv').innerHTML=tabela([{t:'Loja',k:'loja'},{t:'Data',f:function(e){return M.fmtData(e.data)}},{t:'Tipo',k:'tipo'},{t:'NTC/Contrato',f:function(e){return e.key}},{t:'Status',k:'status'},{t:'Classe',f:function(e){return tagClasse(e.classe)},raw:1},{t:'Onde está no extrato',k:'onde'},{t:'Esperado',n:1,f:function(e){return brl(e.esp)}},{t:'Pago',n:1,f:function(e){return brl(e.pago)}},{t:'Em risco',n:1,f:function(e){return e.risco?brl(e.risco):''}},{t:'Motivo',k:'motivo'},{t:'Ação',k:'acao'}],f,300);return f}
+  pintaEv();
+  $('#busca').oninput=function(){ST.busca=this.value;pintaEv()};$('#fCl').onchange=function(){ST.fClasse=this.value;pintaEv()};$('#fLj').onchange=function(){ST.fLoja=this.value;pintaEv()};
+  $('#bEv').onclick=function(){var f=pintaEv();baixar('Eventos_'+comp+'.xlsx',[['Loja','Data','Tipo','Plano','NTC','Contrato','Vendedor','Status','Classe','Causa','Onde está no extrato','Esperado','Pago','Em risco','Motivo','Ação','Prazo']].concat(f.map(function(e){return [e.loja,M.fmtData(e.data),e.tipo,e.plano,e.ntc,e.contrato,e.vend,e.status,e.classe,e.causa,e.onde,e.esp,e.pago,e.risco,e.motivo,e.acao,M.fmtData(e.prazo)]})),'Eventos')}}
+
+/* ---------- REBATE ---------- */
+async function renderReb(){
+  var out=$('#out');if(!ST.comp){out.innerHTML='<section><div class="msg av">Ainda não há extrato de rebate guardado. Clique em <b>Enviar arquivos</b>.</div></section>';return}
+  out.innerHTML='<section><div class="msg">Calculando…</div></section>';
+  var ym=ST.comp,mes=ymRef(ym),reb=[],ccAll=[];
+  for(var i=-1;i<=4;i++){reb=reb.concat(await lerReb(mesAdd(ym,i)))}
+  for(var j=-1;j<=1;j++){ccAll=ccAll.concat(await lerCC(mesAdd(ym,j)))}
+  var falta=[];if(!(await lerReb(ym)).length)falta.push('extrato de rebate de '+nomeMes(ym));if(!ccAll.length)falta.push('Controle Celular (para a conferência por IMEI e a loja da venda)');
+  var R=M.processarRebate(reb,mes,ccAll,HOJE),r=R.res,h='';
+  if(falta.length)h+='<section><div class="msg av"><b>Incompleto:</b> falta '+falta.join(' e ')+'.</div></section>';
+  h+='<section><div class="sh"><h2>Rebate de '+nomeMes(ym)+'</h2><span class="hint">Ganho real = margem + juros. O rebate líquido já considera estornos e retomadas.</span></div><div class="kpis">'+
+   kpi('Aparelhos vendidos',num(r.vendas),'ticket médio '+brl(r.ticket))+kpi('Faturamento dos aparelhos',brl(r.fat),'valor de venda')+
+   kpi('Margem',brl(r.margem),'')+kpi('Juros',brl(r.juros),'')+kpi('Ganho real',brl(r.ganho),'margem + juros','g',true)+
+   kpi('Rebate líquido do mês',brl(r.rebateLiq),'soma do extrato')+kpi('Estornos debitados',brl(r.estDeb),'')+kpi('Estornos previstos',brl(r.estPrev),'a debitar em até 60 dias','w')+
+   kpi('Claro Troca (Boost)',num(r.troca),'desconto Boost '+brl(r.trocaDesc)+' · rebate '+brl(r.trocaRebate),'t')+kpi('Retomadas',brl(r.retomSaldo),r.retomadas+' linha(s), fora do ganho')+kpi('Contestações pagas',brl(r.contestVal),r.contestPagas+' linha(s)')+'</div></section>';
+  if(r.naoClassificadas.length)h+='<section><div class="msg av"><b>Ofertas novas para classificar:</b> '+r.naoClassificadas.map(esc).join(', ')+'. Foram tratadas como venda comum; confira antes de contestar.</div></section>';
+  var vend=R.linhas.filter(function(l){return l.nat==='Venda'});
+  var div=vend.filter(function(l){return l.v.status==='Divergente'}),aten=vend.filter(function(l){return l.v.status==='Atenção'});
+  h+='<section><div class="kpis">'+kpi('Divergentes',num(div.length),'margem, rebate ou juros fora da regra',div.length?'r':'')+kpi('Atenção',num(aten.length),'juros em pré ou ICMS/MVA','w')+kpi('Sem loja no Controle Celular',num(r.semLoja),'')+'</div></section>';
+  var pl=R.porLoja,lj=Object.keys(pl).sort(function(a,b){return pl[b].ganho-pl[a].ganho});
+  h+=fold('Por loja da venda',tabela([{t:'Loja',f:function(k){return k}},{t:'Aparelhos',n:1,f:function(k){return pl[k].ap}},{t:'Margem',n:1,f:function(k){return brl(pl[k].margem)}},{t:'Juros',n:1,f:function(k){return brl(pl[k].juros)}},{t:'Ganho real',n:1,f:function(k){return brl(pl[k].ganho)}},{t:'Estornos',n:1,f:function(k){return brl(pl[k].deb)}},{t:'Retomadas',n:1,f:function(k){return brl(pl[k].retom)}}],lj),false);
+  var em={};R.linhas.filter(function(l){return l.motivoEst}).forEach(function(l){var o=em[l.motivoEst]||(em[l.motivoEst]={n:0,v:0,ds:l.sit});o.n++;o.v+=l.l[5]});
+  h+=fold('Estornos por motivo',Object.keys(em).length?tabela([{t:'Motivo',f:function(k){return k}},{t:'Situação',f:function(k){return em[k].ds}},{t:'Linhas',n:1,f:function(k){return em[k].n}},{t:'Valor',n:1,f:function(k){return brl(em[k].v)}}],Object.keys(em)):'<div class="hint">Nenhum estorno.</div>',false);
+  var C=R.conf;
+  h+=fold('Conferência Controle Celular × rebate',
+   fold('Aparelho vendido sem rebate',C.semRebate.length?tabela([{t:'Loja',f:function(x){return x.r.loja}},{t:'Data',f:function(x){return M.fmtData(x.r.data)}},{t:'Produto',f:function(x){return x.r.prod}},{t:'IMEI',f:function(x){return x.r.imei}},{t:'Dias',n:1,k:'dias'},{t:'Situação',k:'situacao'},{t:'Aviso',k:'aviso'}],C.semRebate):'<div class="hint">Todos os aparelhos do Controle Celular têm rebate.</div>',false,C.semRebate.length)+
+   fold('Rebate sem venda no Controle Celular',C.semCC.length?tabela([{t:'IMEI',f:function(x){return x.l[2]}},{t:'NTC',f:function(x){return x.l[1]}},{t:'Modelo',f:function(x){return x.l[10]}},{t:'Rebate',n:1,f:function(x){return brl(x.l[5])}}],C.semCC):'<div class="hint">Nenhum.</div>',false,C.semCC.length)+
+   fold('Juros pagos menores que o Controle Celular',C.jurosMenor.length?tabela([{t:'Modelo',f:function(x){return x.ln.l[10]}},{t:'IMEI',f:function(x){return x.ln.l[2]}},{t:'CC',n:1,f:function(x){return brl(x.cc)}},{t:'Pago',n:1,f:function(x){return brl(x.pago)}},{t:'Diferença',n:1,f:function(x){return brl(x.dif)}}],C.jurosMenor):'<div class="hint">Nenhum.</div>',false,C.jurosMenor.length)+
+   fold('Preço de venda diferente',C.preco.length?tabela([{t:'Modelo',f:function(x){return x.ln.l[10]}},{t:'IMEI',f:function(x){return x.ln.l[2]}},{t:'CC',n:1,f:function(x){return brl(x.cc)}},{t:'Rebate',n:1,f:function(x){return brl(x.rebate)}},{t:'Diferença',n:1,f:function(x){return brl(x.dif)}},{t:'Origem',f:function(x){return x.chip?'Desconto do chip (SIM CARD)':x.promo?'Promoção da loja':'A conferir'}}],C.preco):'<div class="hint">Nenhum.</div>',false,C.preco.length)+
+   fold('Boost Claro Troca: digitalização',C.boost.length?tabela([{t:'Modelo',f:function(x){return x.ln.l[10]}},{t:'Valor do desconto',n:1,f:function(x){return brl(x.valor)}},{t:'Dias até digitalizar',f:function(x){return x.atraso==null?'não digitalizado':x.atraso}}],C.boost):'<div class="hint">Nenhum.</div>',false,C.boost.length)+
+   fold('Boost sem Termo digitalizado (rebate calculado sem o desconto)',C.boostPerdido.length?tabela([{t:'Modelo',f:function(x){return x.ln.l[10]}},{t:'IMEI',f:function(x){return x.ln.l[2]}},{t:'Valor do Boost perdido',n:1,f:function(x){return brl(x.desc)}}],C.boostPerdido):'<div class="hint">Nenhum. Sem o Termo de Transferência (Claro Troca) digitalizado em 10 dias, a Claro calcula o rebate sobre o preço sem o Boost.</div>',false,C.boostPerdido.length)+
+   fold('Rebate pago diferente do Controle Celular (estimativa do CC)',C.rebateDif.length?tabela([{t:'Modelo',f:function(x){return x.ln.l[10]}},{t:'IMEI',f:function(x){return x.ln.l[2]}},{t:'CC',n:1,f:function(x){return brl(x.cc)}},{t:'Pago',n:1,f:function(x){return brl(x.pago)}},{t:'Diferença',n:1,f:function(x){return brl(x.dif)}}],C.rebateDif):'<div class="hint">Nenhum.</div>',false,C.rebateDif.length),false);
+  h+=fold('Aparelho por aparelho','<div class="row"><span class="lg"><span class="tag t">Claro Troca</span> linhas destacadas em roxo: ofertas Boost / Claro Troca</span><select id="rSt"><option value="">Todos</option><option>Divergente</option><option>Atenção</option><option>OK</option></select><select id="rPg"><option value="">Todos os programas</option><option value="t">Só Claro Troca (Boost)</option></select><input type="search" id="rBusca" placeholder="Buscar modelo, IMEI, loja…"><button class="b" id="rXls">Baixar Excel</button></div><div id="rTb"></div>',false,vend.length+' aparelhos');
+  out.innerHTML=h;
+  function pinta(){var st=$('#rSt').value,pg=$('#rPg').value,q=M.norm($('#rBusca').value),f=vend.filter(function(l){return(!st||l.v.status===st)&&(!pg||l.troca)&&(!q||M.norm([l.l[10],l.l[2],l.loja,l.vend,l.oferta,l.troca?'claro troca boost':''].join(' ')).indexOf(q)>=0)});
+    $('#rTb').innerHTML=tabela([{t:'Loja',f:function(l){return l.loja||'—'}},{t:'Programa',f:function(l){return l.troca?'<span class="tag t">Claro Troca</span>':l.clube?'<span class="tag cl">Claro Clube</span>':''},raw:1},{t:'Modelo',f:function(l){return String(l.l[10]).replace(/^AP (5G|4G) /,'')}},{t:'IMEI',f:function(l){return l.l[2]}},{t:'Oferta',f:function(l){return l.oferta}},{t:'Venda',n:1,f:function(l){return brl(l.l[8])}},{t:'Margem',n:1,f:function(l){return brl(l.l[6])}},{t:'Margem esperada',n:1,f:function(l){return brl(l.v.margemEsp)}},{t:'Juros',n:1,f:function(l){return brl(l.l[14])}},{t:'Rebate pago',n:1,f:function(l){return brl(l.l[5])}},{t:'Rebate pela fórmula',n:1,f:function(l){return brl(l.v.formula)}},{t:'Status',f:function(l){return '<span class="tag '+(l.v.status==='Divergente'?'c':l.v.status==='Atenção'?'m':'o')+'">'+l.v.status+'</span>'},raw:1},{t:'Alertas',f:function(l){return l.v.alertas.join(' · ')}}],f,300,function(l){return l.troca?'tr-troca':''});return f}
+  pinta();$('#rSt').onchange=pinta;$('#rPg').onchange=pinta;$('#rBusca').oninput=pinta;
+  $('#rXls').onclick=function(){var f=pinta();baixar('Rebate_'+ym+'.xlsx',[['Loja','Programa','Modelo','IMEI','Oferta','Valor de venda','Margem paga','Margem esperada','Juros','Rebate pago','Rebate pela fórmula','Status','Alertas']].concat(f.map(function(l){return [l.loja,l.troca?'Claro Troca':l.clube?'Claro Clube':'',l.l[10],l.l[2],l.oferta,l.l[8],l.l[6],l.v.margemEsp,l.l[14],l.l[5],l.v.formula,l.v.status,l.v.alertas.join(' · ')]})),'Rebate')}}
+
+/* ---------- ESTORNO FUTURO ----------
+   Estornos do extrato ligados ao vendedor pelo NTC no Controle Celular (todos os meses guardados).
+   Debitados do mês = abatem o volume do vendedor em Comissão e Meta (botão Publicar).
+   Futuros = linhas ainda a debitar (informativo). */
+var estSel='';
+async function renderEst(){
+  var out=$('#out');
+  if(!ST.comp){out.innerHTML='<section><div class="msg av">Ainda não há extrato de comissão guardado. Clique em <b>Enviar arquivos</b> e envie o extrato (.csv) e o Controle Celular (.xlsx), de preferência o do ano todo.</div></section>';return}
+  out.innerHTML='<section><div class="msg">Lendo o Controle Celular dos meses guardados…</div></section>';
+  var comp=ST.comp,ref=ymRef(comp),ext=[];
+  for(var i=0;i<=5;i++){var e=await lerExt(mesAdd(comp,i));if(e.length)ext=ext.concat(e)}
+  var cc=[];for(var j=0;j<ST.meses.cc.length;j++)cc=cc.concat(await lerCC(ST.meses.cc[j]));
+  var L=M.atribuirEstornos(ext,cc);
+  var deb=L.filter(function(e){return e.debitado&&e.mesRef===ref}),fut=L.filter(function(e){return e.futuro&&e.mesRef>ref});
+  var soma=function(a){return M.r2(a.reduce(function(s,e){return s+e.valor},0))};
+  var semV=function(a){return a.filter(function(e){return !e.achou}).length};
+  var gD=M.agruparPorVendedor(deb),gF=M.agruparPorVendedor(fut),mapa={};
+  gD.forEach(function(g){mapa[g.vend]={vend:g.vend,loja:g.loja,d:g,f:null}});
+  gF.forEach(function(g){var o=mapa[g.vend]||(mapa[g.vend]={vend:g.vend,loja:g.loja,d:null,f:null});o.f=g;if(!o.loja)o.loja=g.loja});
+  var vs=Object.keys(mapa).map(function(k){return mapa[k]}).sort(function(a,b){return ((a.d?a.d.valor:0)+(a.f?a.f.valor:0))-((b.d?b.d.valor:0)+(b.f?b.f.valor:0))});
+  var h='';
+  if(!ST.meses.cc.length)h+='<section><div class="msg av">Sem Controle Celular guardado: não dá para saber de quem foi cada venda estornada.</div></section>';
+  else h+='<section><div class="msg">Controle Celular usado para achar o vendedor: <b>'+ST.meses.cc.map(nomeMes).join(', ')+'</b>. Estorno costuma ser de venda antiga; envie o Controle Celular dos meses anteriores (ou o do ano) para identificar mais linhas.</div></section>';
+  h+='<section><div class="sh"><h2>Estornos de '+nomeMes(comp)+'</h2><span class="hint">Extrato de comissão (a débito) · vendedor pelo Controle Celular</span></div><div class="kpis">'+
+    kpi('Debitados no mês',brl(soma(deb)),deb.length+' linha(s) · abatem o volume',deb.length?'r':'',true)+
+    kpi('Futuros (a debitar)',brl(soma(fut)),fut.length+' linha(s) · só informativo','w')+
+    kpi('Vendedores com estorno',num(vs.filter(function(v){return v.vend.charAt(0)!=='('}).length),'')+
+    kpi('Sem vendedor identificado',num(semV(deb)+semV(fut)),'faltam meses do Controle Celular','w')+'</div></section>';
+  h+='<section><div class="sh"><h2>Por vendedor</h2><span class="hint"><button class="b" id="eXls">Excel</button> <button class="b pri" id="ePub">Publicar para Comissão e Meta</button></span></div><div id="ePubMsg"></div>'+
+   tabela([{t:'Vendedor',k:'vend'},{t:'Loja',f:function(v){return v.loja||'—'}},{t:'Debitados',n:1,f:function(v){return v.d?v.d.n:0}},{t:'Valor debitado',n:1,f:function(v){return v.d?brl(v.d.valor):'—'}},{t:'Futuros',n:1,f:function(v){return v.f?v.f.n:0}},{t:'Valor futuro',n:1,f:function(v){return v.f?brl(v.f.valor):'—'}}],vs,300)+
+   '<div class="hint">Publicar leva só os estornos <b>debitados</b> de '+nomeMes(comp)+' (com vendedor identificado) para o Comissão e Meta, que abate do volume do vendedor. Pode publicar de novo: substitui o mês.</div></section>';
+  var todos=deb.map(function(e){return [e,'Debitado']}).concat(fut.map(function(e){return [e,'Futuro']}));
+  h+=fold('Linhas e motivos','<div class="row"><select id="eV"><option value="">Todos os vendedores</option>'+vs.map(function(v){return '<option>'+esc(v.vend)+'</option>'}).join('')+'</select><select id="eT"><option value="">Debitados e futuros</option><option>Debitado</option><option>Futuro</option></select><input id="eB" placeholder="Buscar NTC, plano, motivo"></div><div id="eTb"></div>',false,todos.length+' linha(s)');
+  out.innerHTML=h;
+  function pinta(){var v=$('#eV').value,t=$('#eT').value,q=M.norm($('#eB').value),f=todos.filter(function(x){var e=x[0];return(!v||(e.vend||'(vendedor não identificado)')===v)&&(!t||x[1]===t)&&(!q||M.norm([e.ntc,e.plano,e.motivo,e.arquivo].join(' ')).indexOf(q)>=0)});
+    $('#eTb').innerHTML=tabela([{t:'Situação',f:function(x){return x[1]}},{t:'Vendedor',f:function(x){return x[0].vend||'(não identificado)'}},{t:'Venda',f:function(x){return x[0].dv}},{t:'NTC',f:function(x){return x[0].ntc}},{t:'Plano',f:function(x){return x[0].plano}},{t:'Motivo',f:function(x){return x[0].motivo}},{t:'Valor',n:1,f:function(x){return brl(x[0].valor)}}],f,400);return f}
+  pinta();$('#eV').onchange=pinta;$('#eT').onchange=pinta;$('#eB').oninput=pinta;
+  $('#eXls').onclick=function(){baixar('Estornos_'+comp+'.xlsx',[['Situação','Vendedor','Loja','Data da venda','NTC','Plano','Motivo','Valor']].concat(todos.map(function(x){var e=x[0];return [x[1],e.vend||'(não identificado)',e.loja,e.dv,e.ntc,e.plano,e.motivo,e.valor]})),'Estornos')};
+  $('#ePub').onclick=async function(){
+    var pm=$('#ePubMsg');pm.innerHTML='';
+    var itens=gD.filter(function(g){return g.ident}).map(function(g){return {vend:g.vend,loja:g.loja,linhas:g.linhas.map(function(e){return {ntc:e.ntc,dv:e.dv,tipo:e.tipo,plano:e.plano,franq:e.franq,com:e.com,mu:e.mu,valor:e.valor,motivo:e.motivo}})}});
+    if(!itens.length){msg(pm,'Nenhum estorno debitado com vendedor identificado para publicar.','av');return}
+    try{var r=await P.validadorPublicarEstornos(comp,itens);msg(pm,'Publicado: '+itens.length+' vendedor(es) em '+r.lojas+' loja(s). O Comissão e Meta já abate esses estornos do volume de '+nomeMes(comp)+'.'+(r.semLoja.length?' Sem loja cadastrada para: '+esc(r.semLoja.join(', '))+'.':''),'ok')}catch(e){msg(pm,esc(e.message||e),'er')}}
+}
+
+function render(){try{(ST.mod==='com'?renderCom():ST.mod==='est'?renderEst():renderReb()).catch(function(e){$('#out').innerHTML='<section><div class="msg er">'+esc(e.message||e)+'</div></section>'})}catch(e){$('#out').innerHTML='<section><div class="msg er">'+esc(e.message||e)+'</div></section>'}}
+document.querySelectorAll('#segMod button').forEach(function(b){b.onclick=function(){ST.mod=b.dataset.m;document.querySelectorAll('#segMod button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});montarComp();render()}});
+$('#selComp').onchange=function(){ST.comp=this.value;render()};
+$('#bEnv').onclick=function(){var e=$('#env');e.hidden=!e.hidden;if(!e.hidden)montarEnv()};
+$('#bCfg').onclick=function(){var e=$('#cfg');e.hidden=!e.hidden;if(!e.hidden)montarCfg()};
+carregarBasico().then(function(){montarComp();if(!ST.meses.cc.length&&!ST.meses.reb.length){$('#env').hidden=false;montarEnv()}render()}).catch(function(e){$('#out').innerHTML='<section><div class="msg er">'+esc(e.message||e)+'</div></section>'});
+})();
+</script>
+</body>
+</html>

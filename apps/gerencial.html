@@ -1,6 +1,6 @@
 <style>
 :root{--bg:#F3F5F9;--card:#fff;--card2:#F8FAFC;--ink:#0F172A;--ink2:#475569;--mut:#8493A8;--line:#E2E8F0;--grid:#EDF1F6;--brand:#2563EB;--navy:#0B1B3A;--good:#059669;--bad:#DC2626;--warn:#D97706;--goodbg:#DCFCE7;--badbg:#FEE2E2;--warnbg:#FEF3C7;
- --c-GROSS:#0B1B3A;--c-CONTROLE:#2563EB;--c-POS:#10B981;--c-BL:#F59E0B;--c-TV:#8B5CF6;--c-AP:#EC4899;--c-TOTAL:#0B1B3A;--c-OUT:#94A3B8;--c-MULTI:#14B8A6;--c-AC:#2563EB;--c-APOS:#10B981;--c-PRE:#F59E0B;--c-UP:#8B5CF6;--c-AV:#EC4899}
+ --c-GROSS:#0B1B3A;--c-CONTROLE:#2563EB;--c-POS:#10B981;--c-BL:#F59E0B;--c-TV:#8B5CF6;--c-AP:#EC4899;--c-TOTAL:#0B1B3A;--c-OUT:#94A3B8;--c-MULTI:#14B8A6;--c-AC:#2563EB;--c-APOS:#10B981;--c-PRE:#F59E0B;--c-UP:#8B5CF6;--c-AV:#EC4899;--c-SERV:#0EA5E9;--c-XPRE:#A78BFA}
 :root[data-theme="dark"]{--bg:#0A101E;--card:#111A2E;--card2:#0E1627;--ink:#E8EEFA;--ink2:#A9B6D0;--mut:#6F7F9F;--line:#1E2B47;--grid:#17223A;--brand:#60A5FA;--navy:#E8EEFA;--goodbg:#0F3D2C;--badbg:#4A1B1B;--warnbg:#4A3510;--c-GROSS:#E8EEFA;--c-TOTAL:#E8EEFA;--c-CONTROLE:#60A5FA;--c-POS:#34D399}
 *{box-sizing:border-box}html,body{margin:0}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
@@ -70,11 +70,23 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .qdv{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}.qdv b{color:var(--ink)}.qdp{text-align:right}.qdp small{display:block;color:var(--bad);font-size:11.5px;font-weight:700;margin-top:2px}
 .qdz{margin-top:12px;font-size:12.5px;color:var(--ink2)}.qdz span{display:inline-block;margin:4px 6px 0 0;padding:3px 10px;border-radius:999px;background:var(--badbg);color:var(--bad);font-weight:600;font-size:12px}
 @media(max-width:760px){.opr{grid-template-columns:1fr}.qdr{grid-template-columns:1fr 1fr}.qdb{grid-column:1/-1}}
+.ophero{border-radius:14px;padding:16px 18px;background:linear-gradient(135deg,#0F172A,#1E3A8A);color:#fff;margin:6px 0 12px}.ophero.ok{background:var(--card2);color:var(--ink)}.ophk{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:700}.ophv{font-size:22px;margin-top:4px}.ophv b{font-variant-numeric:tabular-nums;color:#93c5fd;margin-left:6px}.ophs{font-size:13px;opacity:.85;margin-top:4px}
+.oplens{display:flex;flex-wrap:wrap;gap:6px}.oplens button{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:6px 14px;cursor:pointer}.oplens button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}.ophelp{font-size:12px;color:var(--mut);margin:8px 0 14px}
+.opr2{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.opi{width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--ink2);font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center}.opr2:first-child .opi{background:var(--ink);color:var(--card)}
+.opt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.opt b{font-size:14.5px}.opv{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}.opv em{font-style:normal;color:var(--good);font-size:14px}.opv small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.opbar{height:10px;background:var(--card2);border-radius:5px;overflow:hidden;margin:8px 0}.opbar i{display:block;height:100%;border-radius:5px}.opcs{display:flex;flex-wrap:wrap;gap:6px}.opc{font-size:11.5px;color:var(--mut);padding:2px 9px;border-radius:999px;border:1px solid var(--line)}.opc b{color:var(--ink2)}.opc.on{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 12%,transparent)}.opc.on b{color:var(--ink)}
+.tri{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink2);margin-top:7px}.tri b{color:var(--ink)}
+.xrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.xrow select,.xrow input{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;max-width:100%}
+.xcmp{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink2);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.xcmp b{color:var(--ink)}.xup b{color:var(--good)}.xdn b{color:var(--bad)}
+.xstack{display:flex;height:22px;border-radius:7px;overflow:hidden;background:var(--grid);margin:8px 0}.xstack i{display:block;height:100%}
+.xbtn{padding:7px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+i.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+#extSub{display:none}
 </style>
 <div class="wrap">
  <div class="top"><div><h1>Indicadores Gerenciais</h1><div class="sub" id="topsub"></div></div></div>
  <div class="fbar" id="fbar"></div>
- <div class="tabs" id="tabs"></div>
+ <div class="tabs" id="tabs" data-sub-nav></div>
  <div id="view"></div>
 </div>
 <script>
@@ -128,7 +140,7 @@ if(hasR){
     add('R',TI[r[4]],k,m,r[1],val,vend,vf);if(r[5]>0)add('R','MULTI',k,m,r[1],val,vend,vf);});
 }
 const SRCS=['V','R','A'].filter(s=>s==='V'?hasV:s==='R'?hasR:hasA);
-const MONTHS={};SRCS.forEach(s=>MONTHS[s]=[...MSET[s]].sort());
+const MONTHS={V:[],R:[],A:[]};SRCS.forEach(s=>MONTHS[s]=[...MSET[s]].sort());
 const LKEYS=Object.keys(LJN).sort();
 const lname=k=>k==='*'?'Todas as lojas':tc(k);
 
@@ -206,7 +218,8 @@ function scatterSVG(pts,o){const W=CW(),H=230,pl=44,pr=18,pt=14,pb=30;let mx=1,m
 const heat=(v,r)=>{if(v==null||!isFinite(v))return 'background:var(--card2);color:var(--mut)';const a=Math.min(1,Math.abs(v)/r)*.62+.06;return v>=0?'background:rgba(16,185,129,'+a.toFixed(2)+');color:var(--ink)':'background:rgba(239,68,68,'+a.toFixed(2)+');color:var(--ink)'};
 
 /* ---------- estado e filtros ---------- */
-const S={src:SRCS[0],ind:SRC[SRCS[0]].def,loja:'*',m:LAST[SRCS[0]].m,view:'res',hm:'var'};
+const S0=SRCS[0]||'V';
+const S={op:'op',src:S0,ind:SRC[S0].def,loja:'*',m:(LAST[S0]||{m:''}).m,view:SRCS.length?'res':'ext',hm:'var'};
 const shortOf=src=>src==='R'?(v=>{const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(1).replace('.',',')+'M':a>=1e3?(v/1e3).toFixed(a>=1e5?0:1).replace('.',',')+'k':String(Math.round(v))}):(v=>nf.format(Math.round(v)));
 const nm=n=>{const p=tc(n).split(' ').filter(x=>x.length>2);return p.length>2?p[0]+' '+p[p.length-1]:p.join(' ')};
 const dd=k=>k.slice(8,10)+'/'+k.slice(5,7);
@@ -226,12 +239,14 @@ function rpu(ind,loja,m){if(!hasR||!hasV||ind==='AP')return null;const rm=MONTHS
 function barItems(src,ind,loja,sel){const col=cv(ind),sf=SRC[src].fmt;return serie(src,ind,loja).map(x=>({lab:ml(x.m),v:x.real,proj:x.part&&x.proj!=null?x.proj:null,meta:x.meta,line:x.avg3,color:col,sel:x.m===sel,tip:ml(x.m)+': '+sf(x.real)+(x.part&&x.proj!=null?' (projeção '+sf(x.proj)+')':'')+(x.meta?' · meta '+sf(x.meta):'')}))}
 
 function drawBar(){
+  document.getElementById('fbar').style.display=S.view==='ext'?'none':'';
+  if(S.view==='ext'){document.getElementById('tabs').innerHTML=TABS().map(t=>'<button data-v="'+t[0]+'" aria-pressed="'+(S.view===t[0])+'">'+t[1]+'</button>').join('');document.getElementById('topsub').textContent='Extrato real da Claro · só o que foi aplicado (VALIDO = t) · '+(hasE?ml(XS.m)+'/'+XS.m.slice(2,4):'');return}
   const lj=['<option value="*">Todas as lojas</option>'].concat(LKEYS.map(k=>'<option value="'+k+'"'+(S.loja===k?' selected':'')+'>'+esc(tc(k))+'</option>')).join('');
   const ms=MONTHS[S.src].slice().reverse().map(m=>'<option value="'+m+'"'+(S.m===m?' selected':'')+'>'+ml(m)+'/'+m.slice(2,4)+(isPart(S.src,m)?' (em curso)':'')+'</option>').join('');
   const fonte='<div class="seg" id="sSrc">'+['V','R','A'].map(s=>'<button data-s="'+s+'" aria-pressed="'+(S.src===s)+'"'+(SRCS.indexOf(s)<0?' disabled title="sem dados"':'')+'>'+SRC[s].nome+'</button>').join('')+'</div>';
   const ch='<div class="chips" id="sInd">'+SRC[S.src].inds.map(x=>'<button class="chip" style="--c:'+cv(x[0])+'" data-i="'+x[0]+'" aria-pressed="'+(S.ind===x[0])+'"><i></i>'+x[1]+'</button>').join('')+'</div>';
   document.getElementById('fbar').innerHTML='<select id="sLoja" aria-label="Loja">'+lj+'</select>'+fonte+ch+'<select id="sM" aria-label="Mês">'+ms+'</select>';
-  const T=[['res','Resumo executivo'],['loj','Mapa das lojas'],['opo','Oportunidades'],['rxv','Receita × volume'],['his','Histórico anual']];
+  const T=TABS();
   document.getElementById('tabs').innerHTML=T.map(t=>'<button data-v="'+t[0]+'" aria-pressed="'+(S.view===t[0])+'">'+t[1]+'</button>').join('');
   document.getElementById('topsub').textContent=lname(S.loja)+' · '+SRC[S.src].nome+' · '+indLab(S.src,S.ind)+' · '+ml(S.m)+'/'+S.m.slice(2,4)+' ('+ldTxt(S.src)+')';
 }
@@ -297,8 +312,15 @@ function vOpo(){
   const cards='<div class="grid g3">'+kpi('Potencial identificado',F(tOp),'soma da maior lacuna de cada loja (meta, histórico ou média do grupo)',col)
    +kpi('Em receita estimada',src==='V'&&tR>0?sh(tR):'—',src==='V'&&tR>0?'lacuna × receita média por venda de cada loja':(src==='V'?'carregue a Receita para estimar':'—'),col)
    +kpi('Lojas com lacuna',String(rows.filter(r=>r.op>0.5).length)+' de '+rows.length,'abaixo da meta, do histórico ou da média do grupo',col)+'</div>';
-  const lg='<div class="olg"><span><i style="background:#3987e5"></i>Meta · quanto falta</span><span><i style="background:#eda100"></i>Histórico · voltar à média dos 3 meses</span><span><i style="background:#8b6cd9"></i>Grupo · produtividade média por vendedor</span></div>';
-  const tab='<div class="card"><h3>Onde está o ganho, por loja</h3><div class="sub">cada loja tem três lacunas; o <b>potencial</b> é a maior delas (não soma, para não contar duas vezes)</div>'+lg+'<div class="opl">'+rows.map(r=>{const seg=(v,c,t)=>'<div class="ob" title="'+t+'"><i style="width:'+(v/mx*100)+'%;background:'+c+'"></i><span>'+(v>0.5?F(v):'—')+'</span></div>';return '<div class="opr"><div class="on">'+esc(tc(r.k))+'</div><div class="obs">'+seg(r.gM,'#3987e5','Meta')+seg(r.gA,'#eda100','Histórico')+seg(r.gG,'#8b6cd9','Grupo')+'</div><div class="ot"><b>'+(r.op>0.5?F(r.op):'ok')+'</b><small>potencial'+(r.rs?'<br>≈ '+sh(r.rs):'')+'</small></div></div>'}).join('')+'</div></div>';
+  const LN={op:['Potencial','a maior das três lacunas',null],gM:['Falta p/ meta','quanto falta para bater a meta','#3987e5'],gA:['Voltar à média','voltar à média dos 3 meses anteriores','#eda100'],gG:['Média do grupo','chegar na produtividade média por vendedor do grupo','#8b6cd9']};
+  const lens=LN[S.op]?S.op:'op',val=r=>lens==='op'?r.op:r[lens];
+  const caminho=r=>r.op<=0.5?'':(r.op===r.gM?'gM':r.op===r.gA?'gA':'gG');
+  const ord=rows.slice().sort((x,y)=>val(y)-val(x)),vmx=Math.max(...ord.map(val),1),vtot=ord.reduce((t,r)=>t+val(r),0);
+  const top=ord[0],topc=top?caminho(top):'';
+  const hero=top&&val(top)>0.5?'<div class="ophero"><div class="ophk">Maior oportunidade</div><div class="ophv">'+esc(tc(top.k))+' <b>'+F(val(top))+'</b></div><div class="ophs">'+(lens==='op'&&topc?'O caminho mais curto é '+LN[topc][1]+'. ':LN[lens][1].charAt(0).toUpperCase()+LN[lens][1].slice(1)+'. ')+'Essa loja concentra '+Math.round(val(top)/Math.max(vtot,1)*100)+'% do potencial do grupo.</div></div>':'<div class="ophero ok"><div class="ophv">Nenhuma lacuna relevante neste período.</div></div>';
+  const pills='<div class="oplens" id="opLens">'+Object.keys(LN).map(k=>'<button data-o="'+k+'" aria-pressed="'+(k===lens)+'">'+LN[k][0]+'</button>').join('')+'</div><div class="ophelp">'+(lens==='op'?'Mostra, para cada loja, a maior das três lacunas. Não soma as três, para não contar a mesma venda duas vezes.':'Visão filtrada: '+LN[lens][1]+'.')+'</div>';
+  const chip=(r,k)=>{const v=r[k],on=lens==='op'?caminho(r)===k:lens===k;return '<span class="opc'+(on?' on':'')+'" style="--c:'+LN[k][2]+'">'+LN[k][0].replace('Falta p/ meta','Meta')+' <b>'+(k==='gM'&&!r.q.meta?'sem meta':v>0.5?F(v):'ok')+'</b></span>'};
+  const tab='<div class="card"><h3>Onde está o ganho, por loja</h3><div class="sub">quanto cada loja ainda pode render, em ordem de prioridade</div>'+hero+pills+'<div class="opl">'+ord.map((r,i)=>{const v=val(r),cc=lens==='op'?(LN[caminho(r)]||[0,0,'#8493A8'])[2]||'#8493A8':LN[lens][2]||'#8493A8';return '<div class="opr2"><div class="opi">'+(i+1)+'</div><div class="opm"><div class="opt"><b>'+esc(tc(r.k))+'</b><span class="opv">'+(v>0.5?F(v):'<em>ok</em>')+(r.rs&&lens==='op'?'<small>≈ '+sh(r.rs)+'</small>':'')+'</span></div><div class="opbar"><i style="width:'+(v/vmx*100)+'%;background:'+cc+'"></i></div><div class="opcs">'+chip(r,'gM')+chip(r,'gA')+chip(r,'gG')+'</div></div></div>'}).join('')+'</div></div>';
   const vs=vend(src,ind,m,'*').filter(v=>v.avg3!=null&&v.avg3>=mb);
   const queda=vs.map(v=>({...v,dif:v.avg3-v.best})).filter(v=>v.dif>0&&v.vs<-0.15).sort((a,b)=>b.dif-a.dif).slice(0,10),zero=vs.filter(v=>v.real===0).sort((a,b)=>b.avg3-a.avg3);
   const qmx=Math.max(...queda.map(v=>v.dif),1),qtot=queda.reduce((x,v)=>x+v.dif,0);
@@ -339,19 +361,204 @@ function vHis(){
   const mp='<div class="card" style="margin-top:12px"><h3>Quadro anual: loja × mês</h3><div class="sub">cor = mês acima (verde) ou abaixo (vermelho) da média da própria loja · * mês em curso (projetado)</div>'+hm+'</div>';
   return cards+'<div style="margin-top:12px">'+big+'</div>'+sm+mp}
 
+/* ==========================================================================================================
+   EXTRATO CLARO — aba nova: leitura direta do extrato de comissão da Claro (só linhas VALIDO = t, ou seja, o que foi aplicado)
+   Dados: window.__EXTRATO = { rows (cubo agregado, ver assets/extrato-nucleo.js), lojas {codMobile: nome} }.
+   Linha do cubo: [0 mês, 1 codMobile, 2 indicador, 3 multi, 4 grupo, 5 classificação, 6 qtd, 7 valor, 8 valorSelect, 9 valorPrime, 10 franquia, 11 conta como plano]
+   Os subitens do menu (Resumo, Histórico anual, Multi...) vêm da barra #extSub (data-sub-nav), como em todos os módulos.
+   Simulação: Select/Prime reaplica só o fator da tabela do Anexo I do Manual de Remuneração nas linhas por fator (unitários não mudam).
+   ========================================================================================================== */
+const EX=window.__EXTRATO||{},hasE=!!(EX.rows&&EX.rows.length);
+const EXR=hasE?EX.rows:[],EXM=[...new Set(EXR.map(r=>r[0]))].sort(),EXC=[...new Set(EXR.map(r=>r[1]))].sort(),EXL=EX.lojas||{};
+const EIND=[['CONTROLE','Controle'],['POS','Pós'],['BL','BL Fixa'],['TV','TV'],['SERV','Serviços'],['PRE','Pré'],['OUT','Outros']];
+const ENM=Object.fromEntries(EIND),ECV=k=>'var(--c-'+(k==='PRE'?'XPRE':k)+')';
+const SECS=[['res','Resumo'],['hist','Histórico anual'],['multi','Multi'],['est','Estornos'],['det','Detalhe das linhas'],['cmp','Select × Prime']];
+const brl2=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const isEst=g=>g==='DEVOL'||String(g).slice(0,4)==='EST:';
+const XS={sec:'res',m:EXM[EXM.length-1]||'',loja:'*',sim:'real',liq:true,inds:new Set(EIND.map(x=>x[0])),det:null,detM:null,q:'',dInd:'',dEv:''};
+const XCLS=(()=>{const o={};EXR.filter(r=>r[0]===EXM[EXM.length-1]).forEach(r=>{if(r[5]&&r[5]!=='MAX')o[r[5]]=(o[r[5]]||0)+Math.abs(r[7])});return Object.keys(o).sort((a,b)=>o[b]-o[a])[0]||''})();
+const xlab=c=>c==='*'?'Todas as lojas':(EXL[c]||c);
+const xval=(r,sim)=>{sim=sim||XS.sim;return sim==='S'?r[8]:sim==='P'?r[9]:r[7]};
+/* soma do cubo com filtros: m (mês) | ms (Set de meses) | loja | inds (Set) | ind | multi | est: 'liq' | 'bruto' | 'est' | sim */
+function xag(o){const out={v:0,n:0,pl:0,fr:0};
+  for(const r of EXR){
+    if(o.m&&r[0]!==o.m)continue;if(o.ms&&!o.ms.has(r[0]))continue;
+    if(o.loja&&o.loja!=='*'&&r[1]!==o.loja)continue;
+    if(o.inds&&!o.inds.has(r[2]))continue;if(o.ind&&r[2]!==o.ind)continue;if(o.multi&&!r[3])continue;
+    const e=isEst(r[4]);if(o.est==='bruto'&&e)continue;if(o.est==='est'&&!e)continue;
+    out.v+=xval(r,o.sim);out.n+=r[6];if(!e&&r[11])out.pl+=r[6];out.fr+=r[10]}
+  return out}
+const xbase=()=>({m:XS.m,loja:XS.loja,inds:XS.inds,est:XS.liq?'liq':'bruto'});
+const mAdd=(m,n)=>{let y=+m.slice(0,4),k=+m.slice(5,7)+n;while(k>12){k-=12;y++}while(k<1){k+=12;y--}return y+'-'+String(k).padStart(2,'0')};
+const dlt=(a,b)=>b>0?a/b-1:null;
+/* variação SEMPRE nos três recortes: mês contra mês, ano contra ano e acumulado do ano (regra do painel) */
+function xtri(f,m,fmt,inv){
+  const has=x=>EXM.includes(x),cur=f(m),pm=mAdd(m,-1),ym=mAdd(m,-12);
+  const ytdMs=EXM.filter(x=>x.slice(0,4)===m.slice(0,4)&&x<=m),ytd=ytdMs.reduce((s,x)=>s+f(x),0);
+  const pyMs=EXM.filter(x=>x.slice(0,4)===String(+m.slice(0,4)-1)&&x.slice(5)<=m.slice(5)),pyOk=pyMs.length>0&&pyMs.length===ytdMs.length;
+  const pytd=pyMs.reduce((s,x)=>s+f(x),0);
+  return '<div class="tri"><span title="mês contra mês">Mês '+pill(has(pm)?dlt(cur,f(pm)):null,1,inv)+'</span><span title="ano contra ano (mesmo mês)">Ano '+pill(has(ym)?dlt(cur,f(ym)):null,1,inv)+'</span><span title="acumulado do ano até este mês">Acum. <b>'+fmt(ytd)+'</b> '+(pyOk?pill(dlt(ytd,pytd),1,inv):'<span class="pill fl" title="sem o mesmo período do ano anterior">s/ ano ant.</span>')+'</span></div>'}
+const pct1=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1})+'%';
+const tbl=(head,rows,cls)=>'<div class="tw"><table class="t '+(cls||'')+'"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+
+function xSub(){return '<div id="extSub" data-sub-nav data-sub-filho data-sub-antes="#tabs button[data-v=ext]">'+SECS.map(s=>'<button data-xs="sec" data-v="'+s[0]+'" aria-pressed="'+(XS.sec===s[0])+'">'+s[1]+'</button>').join('')+'</div>'}
+function xHead(){
+  const b=xbase(),re=xag({...b,sim:'real'}).v,sv=xag({...b,sim:'S'}).v,pv=xag({...b,sim:'P'}).v,d=pv-sv;
+  const ms=EXM.slice().reverse().map(m=>'<option value="'+m+'"'+(XS.m===m?' selected':'')+'>'+ml(m)+'/'+m.slice(2,4)+'</option>').join('');
+  const lj='<option value="*">Todas as lojas</option>'+EXC.map(c=>'<option value="'+c+'"'+(XS.loja===c?' selected':'')+'>'+esc(xlab(c))+'</option>').join('');
+  const sm=[['real','Real'+(XCLS?' ('+XCLS+')':'')],['S','Simular Select'],['P','Simular Prime']].map(x=>'<button data-xs="sim" data-v="'+x[0]+'" aria-pressed="'+(XS.sim===x[0])+'">'+x[1]+'</button>').join('');
+  const lq=[[1,'Líquido'],[0,'Bruto']].map(x=>'<button data-xs="liq" data-v="'+x[0]+'" aria-pressed="'+(XS.liq===!!x[0])+'" title="'+(x[0]?'com estornos e devoluções':'só o que foi pago, sem estornos')+'">'+x[1]+'</button>').join('');
+  const ch=EIND.map(x=>'<button class="chip" style="--c:'+ECV(x[0])+'" data-xs="ind" data-v="'+x[0]+'" aria-pressed="'+XS.inds.has(x[0])+'"><i></i>'+x[1]+'</button>').join('')+'<button class="chip" data-xs="ind" data-v="*" aria-pressed="false">Todos</button>';
+  return '<div class="card"><div class="xrow"><select data-xs="m" aria-label="Mês">'+ms+'</select><select data-xs="loja" aria-label="Loja">'+lj+'</select><div class="seg" title="troca todos os números da aba">'+sm+'</div><div class="seg">'+lq+'</div></div>'
+   +'<div class="chips" style="margin-top:8px" title="marque os indicadores que entram nas contas">'+ch+'</div>'
+   +'<div class="xcmp"><span>Hoje'+(XCLS?' <b>'+XCLS+'</b>':'')+': <b>'+brl(re)+'</b></span><span>Como Select: <b>'+brl(sv)+'</b></span><span>Como Prime: <b>'+brl(pv)+'</b></span><span class="'+(d>=0?'xup':'xdn')+'">Prime − Select: <b>'+(d>=0?'+':'')+brl(d)+'</b>'+(sv>0?' ('+(d>=0?'+':'')+pct1(d/sv)+')':'')+'</span></div></div>'}
+
+function xRes(){
+  const b=xbase(),m=XS.m,A=xag(b),br=xag({...b,est:'bruto'}),es=xag({...b,est:'est'}),mu=xag({...b,multi:1}),sv=xag({...b,inds:new Set(['SERV'].filter(i=>XS.inds.has(i)))});
+  const f=o=>mm=>xag({...b,m:mm,...o}).v, fpl=mm=>xag({...b,m:mm,est:'bruto'}).pl, fmed=mm=>{const x=xag({...b,m:mm,est:'bruto'});return x.pl?x.v/x.pl:0};
+  const cards='<div class="grid g3">'
+   +kpi(XS.liq?'Comissão líquida':'Comissão bruta',brl(A.v),(XS.sim==='real'?'valor aplicado pela Claro':'simulado como '+(XS.sim==='S'?'Select':'Prime'))+xtri(mm=>xag({...b,m:mm}).v,m,brl),'var(--c-TOTAL)')
+   +kpi('Planos vendidos',nf.format(br.pl),'ativações, migrações e instalações'+xtri(fpl,m,x=>nf.format(Math.round(x))),'var(--c-CONTROLE)')
+   +kpi('Comissão por plano',brl2(br.pl?br.v/br.pl:0),'comissão bruta ÷ planos'+xtri(fmed,m,brl2),'var(--c-POS)')
+   +kpi('Estornos e devoluções',brl(es.v),nf.format(es.n)+' linha(s) · '+(br.v?pct1(Math.abs(es.v)/br.v):'—')+' da bruta'+xtri(mm=>Math.abs(xag({...b,m:mm,est:'est'}).v),m,brl,true),'var(--bad)')
+   +kpi('Multi',brl(mu.v),(br.v?pct1(mu.v/br.v):'—')+' da comissão · '+nf.format(mu.pl)+' planos'+xtri(f({multi:1}),m,brl),'var(--c-MULTI)')
+   +kpi('Serviços',brl(sv.v),'seguro, upgrade, troca de aparelho, portabilidade, simcard'+xtri(f({inds:new Set(['SERV'])}),m,brl),'var(--c-SERV)')+'</div>';
+  /* nível por indicador */
+  const tot=EIND.filter(i=>XS.inds.has(i[0])).reduce((s,i)=>s+xag({...b,inds:null,ind:i[0]}).v,0)||1;
+  const rowsI=EIND.filter(i=>XS.inds.has(i[0])).map(([k,n])=>{const x=xag({...b,inds:null,ind:k}),xb=xag({...b,inds:null,ind:k,est:'bruto'}),g=mm=>xag({...b,inds:null,ind:k,m:mm}).v;
+    const pm=mAdd(m,-1),ym=mAdd(m,-12),ytd=EXM.filter(z=>z.slice(0,4)===m.slice(0,4)&&z<=m).reduce((s,z)=>s+g(z),0);
+    return '<tr><td><i class="dot" style="background:'+ECV(k)+'"></i>'+n+'</td><td>'+brl(x.v)+'</td><td>'+pct1(x.v/tot)+'</td><td>'+nf.format(xb.pl)+'</td><td>'+(xb.pl?brl2(xb.v/xb.pl):'—')+'</td><td>'+pill(EXM.includes(pm)?dlt(x.v,g(pm)):null,1)+'</td><td>'+pill(EXM.includes(ym)?dlt(x.v,g(ym)):null,1)+'</td><td>'+brl(ytd)+'</td></tr>'});
+  rowsI.push('<tr class="tot"><td>Total marcado</td><td>'+brl(A.v)+'</td><td>100%</td><td>'+nf.format(br.pl)+'</td><td>'+(br.pl?brl2(br.v/br.pl):'—')+'</td><td colspan="3"></td></tr>');
+  const niv='<div class="card"><h3>Nível de comissão por indicador</h3><div class="sub">'+ml(m)+'/'+m.slice(2,4)+' · '+esc(xlab(XS.loja))+' · marque os indicadores acima para mudar o total · variação: mês anterior, mesmo mês do ano anterior e acumulado do ano</div>'+tbl(['Indicador','Comissão','% do total','Planos','R$/plano','vs mês ant.','vs ano ant.','Acum. ano'],rowsI)+'</div>';
+  /* lojas: percentual e volume */
+  const lr=EXC.map(c=>({c,x:xag({...b,loja:c}),xb:xag({...b,loja:c,est:'bruto'}),e:xag({...b,loja:c,est:'est'}).v})).sort((a,z)=>z.x.v-a.x.v),lt=lr.reduce((s,r)=>s+r.x.v,0)||1,lmx=Math.max(...lr.map(r=>r.x.v),1);
+  const rowsL=lr.map(r=>'<tr'+(XS.loja===r.c?' style="background:var(--card2)"':'')+'><td><b>'+esc(xlab(r.c))+'</b></td><td>'+brl(r.x.v)+'</td><td>'+pct1(r.x.v/lt)+'<div class="bar" style="margin-top:3px"><i style="width:'+Math.max(2,r.x.v/lmx*100)+'%;background:var(--c-TOTAL)"></i></div></td><td>'+nf.format(r.xb.pl)+'</td><td>'+(r.xb.pl?brl2(r.xb.v/r.xb.pl):'—')+'</td><td style="color:var(--bad)">'+brl(r.e)+'</td></tr>');
+  rowsL.push('<tr class="tot"><td>Total</td><td>'+brl(lt)+'</td><td>100%</td><td>'+nf.format(lr.reduce((s,r)=>s+r.xb.pl,0))+'</td><td></td><td style="color:var(--bad)">'+brl(lr.reduce((s,r)=>s+r.e,0))+'</td></tr>');
+  const lojas='<div class="card"><h3>Lojas: volume e participação</h3><div class="sub">por código de loja do extrato (lojas que dividem o mesmo código aparecem juntas)</div>'+tbl(['Loja','Comissão','Participação','Planos','R$/plano','Estornos'],rowsL)+'</div>';
+  /* participação por indicador */
+  const ip=EIND.filter(i=>XS.inds.has(i[0])).map(([k,n])=>({k,n,v:xag({...b,inds:null,ind:k,est:'bruto'}).v})).filter(x=>x.v>0),it=ip.reduce((s,x)=>s+x.v,0)||1;
+  const stack='<div class="xstack">'+ip.map(x=>'<i style="width:'+(x.v/it*100)+'%;background:'+ECV(x.k)+'" title="'+esc(x.n+': '+brl(x.v)+' ('+pct1(x.v/it)+')')+'"></i>').join('')+'</div><div class="leg">'+ip.map(x=>'<span><i style="background:'+ECV(x.k)+'"></i>'+x.n+' <b>'+pct1(x.v/it)+'</b> · '+brl(x.v)+'</span>').join('')+'</div>';
+  const cols=ip.map(x=>x.k),mxs=EXC.map(c=>{const t=xag({...b,loja:c,est:'bruto'}).v||1;return {c,s:cols.map(k=>xag({...b,loja:c,inds:null,ind:k,est:'bruto'}).v/t)}});
+  const mat='<div class="hm" style="grid-template-columns:minmax(110px,1.3fr) repeat('+cols.length+',minmax(0,1fr));margin-top:12px"><div class="h"></div>'+cols.map(k=>'<div class="h">'+ENM[k]+'</div>').join('')+mxs.map(r=>'<div class="rl">'+esc(xlab(r.c))+'</div>'+r.s.map(v=>'<div class="c" style="'+(v>0?'background:rgba(37,99,235,'+(Math.min(1,v/0.6)*.55+.06).toFixed(2)+');color:var(--ink)':'background:var(--card2);color:var(--mut)')+'">'+(v>0?Math.round(v*100)+'%':'—')+'</div>').join('')).join('')+'</div>';
+  const part='<div class="card"><h3>Participação por indicador</h3><div class="sub">peso de cada indicador na comissão bruta (sem estornos) · abaixo, o mix de cada loja</div>'+stack+mat+'</div>';
+  return cards+'<div style="margin-top:12px">'+niv+'</div><div style="margin-top:12px">'+lojas+'</div><div style="margin-top:12px">'+part+'</div>'}
+
+function xHist(){
+  const b=xbase(),keys=EIND.filter(i=>XS.inds.has(i[0])).map(i=>i[0]);
+  const it=EXM.map(mm=>{const o={m:mm,line:xag({...b,m:mm,est:'bruto'}).pl};keys.forEach(k=>{o[k==='PRE'?'XPRE':k]=Math.max(0,xag({...b,m:mm,inds:null,ind:k,est:'bruto'}).v)});return o}),kk=keys.map(k=>k==='PRE'?'XPRE':k);
+  const chart='<div class="card"><h3>Histórico anual da comissão</h3><div class="sub">barras = comissão bruta por indicador · linha = planos vendidos · '+esc(xlab(XS.loja))+'</div>'+stackSVG(it,kk,{fmt:brl,short:shortOf('R'),line:true,lineLab:'Planos'})+'<div class="leg">'+keys.map(k=>'<span><i style="background:'+ECV(k)+'"></i>'+ENM[k]+'</span>').join('')+'</div></div>';
+  const rows=EXM.map((mm,i)=>{const x=xag({...b,m:mm,est:'bruto'}),e=xag({...b,m:mm,est:'est'}),l=xag({...b,m:mm}),pm=EXM[i-1];
+    return '<tr><td>'+ml(mm)+'/'+mm.slice(2,4)+'</td><td>'+brl(x.v)+'</td><td style="color:var(--bad)">'+brl(e.v)+'</td><td><b>'+brl(l.v)+'</b></td><td>'+nf.format(x.pl)+'</td><td>'+(x.pl?brl2(x.v/x.pl):'—')+'</td><td>'+pill(pm?dlt(l.v,xag({...b,m:pm}).v):null,1)+'</td></tr>'});
+  const tab='<div class="card"><h3>Mês a mês</h3>'+tbl(['Mês','Bruta','Estornos','Líquida','Planos','R$/plano','vs mês ant.'],rows)+'</div>';
+  const lr=EXC.map(c=>({c,v:EXM.map(mm=>xag({...b,loja:c,m:mm}).v)})),cols='minmax(110px,1.3fr) repeat('+EXM.length+',minmax(0,1fr))';
+  const hm='<div class="card"><h3>Quadro anual: loja × mês</h3><div class="sub">cor = mês acima (verde) ou abaixo (vermelho) da média da própria loja</div><div class="hm" style="grid-template-columns:'+cols+'"><div class="h"></div>'+EXM.map(mm=>'<div class="h">'+ml(mm)+'</div>').join('')+lr.map(r=>{const mn=r.v.reduce((s,x)=>s+x,0)/(r.v.length||1);return '<div class="rl">'+esc(xlab(r.c))+'</div>'+r.v.map(v=>'<div class="c" style="'+(v!==0?heat(mn>0?v/mn-1:null,.5):'background:var(--card2);color:var(--mut)')+'">'+(v!==0?sh(v).replace('R$ ',''):'—')+'</div>').join('')}).join('')+'</div></div>';
+  return chart+'<div style="margin-top:12px">'+tab+'</div><div style="margin-top:12px">'+hm+'</div>'}
+
+function xMulti(){
+  const b=xbase(),m=XS.m,mu=xag({...b,multi:1,est:'bruto'}),all=xag({...b,est:'bruto'}),sg=xag({...b,est:'bruto'}),single={v:all.v-mu.v,pl:all.pl-mu.pl};
+  const f=o=>mm=>xag({...b,m:mm,est:'bruto',...o}).v;
+  const cards='<div class="grid g4">'+kpi('Comissão Multi',brl(mu.v),'combo Multi NET / Multi Claro'+xtri(f({multi:1}),m,brl),'var(--c-MULTI)')
+   +kpi('Planos Multi',nf.format(mu.pl),'vendas marcadas como Multi'+xtri(mm=>xag({...b,m:mm,est:'bruto',multi:1}).pl,m,x=>nf.format(Math.round(x))),'var(--c-MULTI)')
+   +kpi('Multi na comissão',all.v?pct1(mu.v/all.v):'—','peso do Multi na comissão bruta'+xtri(mm=>{const a=xag({...b,m:mm,est:'bruto'}).v;return a?xag({...b,m:mm,est:'bruto',multi:1}).v/a:0},m,pct1),'var(--c-TOTAL)')
+   +kpi('R$ por plano',mu.pl?brl2(mu.v/mu.pl):'—','single: '+(single.pl?brl2(single.v/single.pl):'—')+' · o Multi paga fator maior'+xtri(mm=>{const x=xag({...b,m:mm,est:'bruto',multi:1});return x.pl?x.v/x.pl:0},m,brl2),'var(--c-POS)')+'</div>';
+  const it=EXM.map(mm=>({lab:ml(mm),v:xag({...b,m:mm,est:'bruto',multi:1}).v,color:'var(--c-MULTI)',sel:mm===m,tip:ml(mm)+': '+brl(xag({...b,m:mm,est:'bruto',multi:1}).v)}));
+  const ch='<div class="card"><h3>Evolução da comissão Multi</h3>'+barsSVG(it,{short:shortOf('R')})+'</div>';
+  const lr=EXC.map(c=>({c,mu:xag({...b,loja:c,multi:1,est:'bruto'}),al:xag({...b,loja:c,est:'bruto'})})).sort((a,z)=>z.mu.v-a.mu.v),mt=lr.reduce((s,r)=>s+r.mu.v,0)||1;
+  const lj='<div class="card"><h3>Multi por loja</h3>'+tbl(['Loja','Comissão Multi','% do Multi','Planos Multi','Multi na loja'],lr.map(r=>'<tr><td><b>'+esc(xlab(r.c))+'</b></td><td>'+brl(r.mu.v)+'</td><td>'+pct1(r.mu.v/mt)+'</td><td>'+nf.format(r.mu.pl)+'</td><td>'+(r.al.v?pct1(r.mu.v/r.al.v):'—')+'</td></tr>'))+'</div>';
+  const ir=EIND.filter(i=>XS.inds.has(i[0])).map(([k,n])=>({k,n,mu:xag({...b,inds:null,ind:k,multi:1,est:'bruto'}),al:xag({...b,inds:null,ind:k,est:'bruto'})})),
+    ind='<div class="card"><h3>Multi por indicador</h3>'+tbl(['Indicador','Comissão Multi','Planos Multi','Multi no indicador','R$/plano Multi'],ir.map(r=>'<tr><td><i class="dot" style="background:'+ECV(r.k)+'"></i>'+r.n+'</td><td>'+brl(r.mu.v)+'</td><td>'+nf.format(r.mu.pl)+'</td><td>'+(r.al.v?pct1(r.mu.v/r.al.v):'—')+'</td><td>'+(r.mu.pl?brl2(r.mu.v/r.mu.pl):'—')+'</td></tr>'))+'</div>';
+  return cards+'<div style="margin-top:12px">'+ch+'</div><div class="grid g2e" style="margin-top:12px">'+lj+ind+'</div>'}
+
+function xEst(){
+  const b=xbase(),m=XS.m,es=xag({...b,est:'est'}),br=xag({...b,est:'bruto'}),dv=xag({...b,est:'est',ind:null}),de=EXR.filter(r=>r[0]===m&&r[4]==='DEVOL'&&(XS.loja==='*'||r[1]===XS.loja)&&XS.inds.has(r[2])).reduce((s,r)=>[s[0]+xval(r),s[1]+r[6]],[0,0]);
+  const deb=es.v-de[0],nDeb=es.n-de[1];
+  const cards='<div class="grid g4">'+kpi('Estornos debitados',brl(deb),nf.format(nDeb)+' linha(s) · '+(br.v?pct1(Math.abs(deb)/br.v):'—')+' da comissão bruta'+xtri(mm=>Math.abs(xag({...b,m:mm,est:'est'}).v-EXR.filter(r=>r[0]===mm&&r[4]==='DEVOL'&&(XS.loja==='*'||r[1]===XS.loja)&&XS.inds.has(r[2])).reduce((s,r)=>s+xval(r),0)),m,brl,true),'var(--bad)')
+   +kpi('Devoluções de estorno',brl(de[0]),nf.format(de[1])+' crédito(s) na conta','var(--good)')
+   +kpi('Estorno líquido',brl(es.v),'estornos + devoluções','var(--bad)')
+   +kpi('Comissão bruta',brl(br.v),'base de comparação','var(--c-TOTAL)')+'</div>';
+  const mot={};EXR.forEach(r=>{if(r[0]!==m||!isEst(r[4]))return;if(XS.loja!=='*'&&r[1]!==XS.loja)return;if(!XS.inds.has(r[2]))return;const k=r[4]==='DEVOL'?'Devolução de estorno (crédito)':r[4].slice(4),o=mot[k]||(mot[k]=[0,0]);o[0]+=r[6];o[1]+=xval(r)});
+  const mr=Object.entries(mot).sort((a,z)=>a[1][1]-z[1][1]),mx=Math.max(...mr.map(x=>Math.abs(x[1][1])),1);
+  const motv='<div class="card"><h3>Estornos por motivo</h3><div class="sub">lido do campo ARQUIVO do extrato</div>'+tbl(['Motivo','Linhas','Valor',''],mr.map(([k,[n,v]])=>'<tr><td>'+esc(k)+'</td><td>'+nf.format(n)+'</td><td style="color:'+(v<0?'var(--bad)':'var(--good)')+'">'+brl(v)+'</td><td style="width:34%"><div class="bar"><i style="width:'+Math.abs(v)/mx*100+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i></div></td></tr>'))+'</div>';
+  const lr=EXC.map(c=>({c,e:xag({...b,loja:c,est:'est'}),br:xag({...b,loja:c,est:'bruto'})})).sort((a,z)=>a.e.v-z.e.v),
+    lj='<div class="card"><h3>Estornos por loja</h3>'+tbl(['Loja','Linhas','Valor','% da bruta'],lr.map(r=>'<tr><td><b>'+esc(xlab(r.c))+'</b></td><td>'+nf.format(r.e.n)+'</td><td style="color:var(--bad)">'+brl(r.e.v)+'</td><td>'+(r.br.v?pct1(Math.abs(r.e.v)/r.br.v):'—')+'</td></tr>'))+'</div>';
+  const ir=EIND.filter(i=>XS.inds.has(i[0])).map(([k,n])=>({k,n,e:xag({...b,inds:null,ind:k,est:'est'}),br:xag({...b,inds:null,ind:k,est:'bruto'})})),
+    ind='<div class="card"><h3>Estornos por indicador</h3><div class="sub">indicador estimado pelo nome do plano estornado</div>'+tbl(['Indicador','Linhas','Valor','% da bruta'],ir.map(r=>'<tr><td><i class="dot" style="background:'+ECV(r.k)+'"></i>'+r.n+'</td><td>'+nf.format(r.e.n)+'</td><td style="color:var(--bad)">'+brl(r.e.v)+'</td><td>'+(r.br.v?pct1(Math.abs(r.e.v)/r.br.v):'—')+'</td></tr>'))+'</div>';
+  const it=EXM.map(mm=>({lab:ml(mm),v:Math.abs(xag({...b,m:mm,est:'est'}).v),color:'var(--bad)',sel:mm===m,tip:ml(mm)+': '+brl(xag({...b,m:mm,est:'est'}).v)})),
+    ev='<div class="card"><h3>Evolução dos estornos</h3><div class="sub">valor líquido de estornos e devoluções, em módulo</div>'+barsSVG(it,{short:shortOf('R')})+'</div>';
+  return cards+'<div class="grid g2e" style="margin-top:12px">'+motv+ev+'</div><div class="grid g2e" style="margin-top:12px">'+lj+ind+'</div><div class="note">Aqui só entram estornos já debitados (VALIDO = t). Os que ainda vão ser debitados ficam no Validador, em "Estorno futuro".</div>'}
+
+/* detalhe das linhas: busca o mês sob demanda (não pesa na abertura) */
+function xDetRows(){
+  const EN=parent.ExtratoNucleo,L=XS.det||[],q=norm(XS.q);
+  return L.map(l=>({l,c:EN.classificar(l[2],l[7],l[3],l[11])})).filter(x=>(XS.loja==='*'||x.l[4]===XS.loja)&&XS.inds.has(x.c.ind)&&(!XS.dInd||x.c.ind===XS.dInd)&&(!XS.dEv||x.c.grp.replace(/^EST:.*/,'EST')===XS.dEv)&&(!q||norm([x.l[1],x.l[2],x.l[3],x.l[7],x.l[0]].join(' ')).indexOf(q)>=0))}
+function xDetTab(){
+  const rows=xDetRows(),EN=parent.ExtratoNucleo,show=rows.slice(0,300);
+  document.getElementById('xdetT').innerHTML=tbl(['Venda','NTC','Evento','Plano','Loja','Arquivo / motivo','Fator','Franquia','Valor'+(XS.sim==='real'?'':' ('+(XS.sim==='S'?'Select':'Prime')+')')],show.map(x=>{const l=x.l,v=XS.sim==='real'?l[6]:EN.simular(l[6],l[11],l[10],XS.sim==='S'?'SELECT':'PRIME');
+    return '<tr><td>'+esc(l[0].split('-').reverse().join('/'))+'</td><td>'+esc(l[1])+'</td><td>'+esc(l[2])+'</td><td>'+esc(l[3])+'</td><td>'+esc(xlab(l[4]))+'</td><td>'+esc(l[7])+'</td><td>'+(l[11]||'—')+'</td><td>'+(l[8]?brl2(l[8]):'—')+'</td><td style="color:'+(v<0?'var(--bad)':'inherit')+'">'+brl2(v)+'</td></tr>'}),'l2')
+   +(rows.length>300?'<div class="note">Mostrando 300 de '+nf.format(rows.length)+' linhas. Filtre ou baixe o CSV para ver tudo.</div>':'')+'<div class="note">'+nf.format(rows.length)+' linha(s) · soma '+brl(rows.reduce((s,x)=>s+x.l[6],0))+' (valor real do extrato)</div>';
+}
+function xDet(){
+  const ind='<option value="">Todos os indicadores</option>'+EIND.map(i=>'<option value="'+i[0]+'"'+(XS.dInd===i[0]?' selected':'')+'>'+i[1]+'</option>').join(''),
+    ev='<option value="">Todos os eventos</option>'+[['ATIV','Ativação'],['MIGR','Migração'],['INST','Instalação'],['UPG','Upgrade de plano'],['SEG','Seguro'],['TROCAAP','Troca de aparelho'],['SIM','Troca de simcard'],['PORT','Portabilidade'],['CONT','Contestação procedente'],['EST','Estorno'],['DEVOL','Devolução de estorno'],['OUTRO','Outros']].map(x=>'<option value="'+x[0]+'"'+(XS.dEv===x[0]?' selected':'')+'>'+x[1]+'</option>').join('');
+  const h='<div class="card"><h3>Detalhe das linhas — '+ml(XS.m)+'/'+XS.m.slice(2,4)+'</h3><div class="sub">cada linha do extrato com VALIDO = t · respeita loja, indicadores marcados e a visão (real/simulada)</div><div class="xrow"><select data-xs="dInd">'+ind+'</select><select data-xs="dEv">'+ev+'</select><input data-xs="q" placeholder="Buscar NTC, plano, evento…" value="'+esc(XS.q)+'"><button class="seg xbtn" data-xs="dl" style="padding:7px 12px">Baixar CSV</button></div><div id="xdetT"><div class="note">Carregando as linhas…</div></div></div>';
+  if(XS.detM!==XS.m){XS.det=null;parent.__painel.extratoDet(XS.m).then(L=>{XS.det=L;XS.detM=XS.m;if(XS.sec==='det'&&document.getElementById('xdetT'))xDetTab()}).catch(e=>{const t=document.getElementById('xdetT');if(t)t.innerHTML='<div class="note">Não consegui ler as linhas: '+esc(e.message||e)+'</div>'})}
+  else setTimeout(()=>{if(document.getElementById('xdetT'))xDetTab()},0);
+  return h}
+function xDownload(){
+  const rows=xDetRows(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',lines=[['Venda','NTC','Evento','Plano','Loja','Arquivo','Fator','Franquia','Valor'].map(q).join(';')].concat(rows.map(x=>[x.l[0],x.l[1],x.l[2],x.l[3],xlab(x.l[4]),x.l[7],x.l[11],x.l[8],String(x.l[6]).replace('.',',')].map(q).join(';')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));a.download='extrato_'+XS.m+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
+
+function xCmp(){
+  const b=xbase(),m=XS.m,ms=new Set(EXM.filter(x=>x.slice(0,4)===m.slice(0,4)&&x<=m));
+  const re=xag({...b,sim:'real'}).v,sv=xag({...b,sim:'S'}).v,pv=xag({...b,sim:'P'}).v,d=pv-sv,ytdR=xag({...b,m:null,ms,sim:'real'}).v,ytdS=xag({...b,m:null,ms,sim:'S'}).v,ytdP=xag({...b,m:null,ms,sim:'P'}).v;
+  const hero='<div class="card"><h3>Select × Prime</h3><div class="sub">o que a comissão do extrato seria se a classificação fosse outra — mesmas vendas, fator da tabela do Manual (Anexo I)</div><div class="grid g3">'
+   +kpi('Hoje'+(XCLS?' ('+XCLS+')':''),brl(re),'valor aplicado em '+ml(m)+'/'+m.slice(2,4),'var(--c-TOTAL)')
+   +kpi('Como Select',brl(sv),(re?'diferença para hoje: '+(sv-re>=0?'+':'')+brl(sv-re):''),'var(--c-BL)')
+   +kpi('Como Prime',brl(pv),(re?'diferença para hoje: '+(pv-re>=0?'+':'')+brl(pv-re):''),'var(--c-POS)')+'</div>'
+   +'<div class="xcmp" style="margin-top:10px"><span class="'+(d>=0?'xup':'xdn')+'">No mês, Prime paga <b>'+(d>=0?'+':'')+brl(d)+'</b>'+(sv>0?' ('+(d>=0?'+':'')+pct1(d/sv)+')':'')+' a mais que Select</span><span>Acumulado do ano: Select <b>'+brl(ytdS)+'</b> · Prime <b>'+brl(ytdP)+'</b> · <b class="'+(ytdP-ytdS>=0?'xup':'xdn')+'">'+(ytdP-ytdS>=0?'+':'')+brl(ytdP-ytdS)+'</b></span><span>Hoje no ano: <b>'+brl(ytdR)+'</b></span></div></div>';
+  const row=(n,o,k)=>{const r=xag({...b,...o,sim:'real'}).v,s=xag({...b,...o,sim:'S'}).v,p=xag({...b,...o,sim:'P'}).v;return '<tr><td>'+(k?'<i class="dot" style="background:'+ECV(k)+'"></i>':'')+n+'</td><td>'+brl(r)+'</td><td>'+brl(s)+'</td><td>'+brl(p)+'</td><td style="color:'+(p-s>=0?'var(--good)':'var(--bad)')+'">'+(p-s>=0?'+':'')+brl(p-s)+'</td><td>'+(s>0?pill((p-s)/s,1):'—')+'</td></tr>'};
+  const head=['','Hoje','Como Select','Como Prime','Prime − Select','%'],
+    ind='<div class="card"><h3>Por indicador</h3>'+tbl(['Indicador'].concat(head.slice(1)),EIND.filter(i=>XS.inds.has(i[0])).map(([k,n])=>row(n,{inds:null,ind:k},k)))+'</div>',
+    lj='<div class="card"><h3>Por loja</h3>'+tbl(['Loja'].concat(head.slice(1)),EXC.map(c=>row(esc(xlab(c)),{loja:c})))+'</div>';
+  const evs=[['Ativação','ATIV'],['Migração','MIGR'],['Instalação','INST'],['Upgrade de plano','UPG'],['Seguro','SEG'],['Troca de aparelho','TROCAAP'],['Portabilidade','PORT']];
+  const gr=evs.map(([n,g])=>{const f=s=>EXR.reduce((t,r)=>(r[0]===m&&r[4]===g&&(XS.loja==='*'||r[1]===XS.loja)&&XS.inds.has(r[2]))?t+xval(r,s):t,0),r=f('real'),s=f('S'),p=f('P');return '<tr><td>'+n+'</td><td>'+brl(r)+'</td><td>'+brl(s)+'</td><td>'+brl(p)+'</td><td style="color:'+(p-s>=0?'var(--good)':'var(--bad)')+'">'+(p-s>=0?'+':'')+brl(p-s)+'</td><td>'+(s>0?pill((p-s)/s,1):'—')+'</td></tr>'}).join('');
+  const ev='<div class="card"><h3>Por tipo de evento</h3>'+tbl(['Evento'].concat(head.slice(1)),[gr])+'</div>';
+  const nota='<div class="note"><b>Como a simulação funciona:</b> cada linha paga por fator (plano × fator) é recalculada com o fator da outra classificação, na mesma linha da tabela do Manual (Single, Multi móvel, Multi residencial, upgrade, seguro, portabilidade, troca de aparelho, pacotes), respeitando as comissões mínimas (upgrade R$ 20 e portabilidade R$ 15). Eventos em valor fixo (simcard, troca de titularidade, IOT etc.) não mudam. A simulação <b>não</b> verifica se a loja atingiria as metas de elegibilidade para ser Prime, não muda o mix de vendas e aplica a mesma proporção aos estornos. Use como ordem de grandeza.</div>';
+  return hero+'<div class="grid g2e" style="margin-top:12px">'+ind+lj+'</div><div style="margin-top:12px">'+ev+'</div>'+nota}
+
+function vExt(){
+  if(!hasE)return '<div class="empty">Ainda não há extrato da Claro carregado. Envie em <b>Importar dados → Extrato de comissão da Claro</b>.</div>';
+  const body={res:xRes,hist:xHist,multi:xMulti,est:xEst,det:xDet,cmp:xCmp}[XS.sec]();
+  return xSub()+xHead()+'<div style="margin-top:12px">'+body+'</div>'}
+function xClick(b){
+  const k=b.dataset.xs,v=b.dataset.v;
+  if(k==='sec')XS.sec=v;else if(k==='sim')XS.sim=v;else if(k==='liq')XS.liq=v==='1';
+  else if(k==='ind'){if(v==='*')XS.inds=new Set(EIND.map(i=>i[0]));else{XS.inds.has(v)?XS.inds.delete(v):XS.inds.add(v);if(!XS.inds.size)XS.inds=new Set(EIND.map(i=>i[0]))}}
+  else if(k==='dl'){xDownload();return}
+  render()}
+function xChange(el){
+  const k=el.dataset.xs;
+  if(k==='q'){XS.q=el.value;if(document.getElementById('xdetT'))xDetTab();return}
+  if(k==='m'){XS.m=el.value}else if(k==='loja'){XS.loja=el.value}else if(k==='dInd'){XS.dInd=el.value}else if(k==='dEv'){XS.dEv=el.value}
+  render()}
+
 /* ---------- render e eventos ---------- */
-const VIEWS={res:vRes,loj:vLoj,opo:vOpo,rxv:vRxV,his:vHis};
+const VIEWS={res:vRes,loj:vLoj,opo:vOpo,rxv:vRxV,his:vHis,ext:vExt};
+const TABS=()=>(SRCS.length?[['res','Resumo executivo'],['loj','Mapa das lojas'],['opo','Oportunidades'],['rxv','Receita × volume'],['his','Histórico anual']]:[]).concat(hasE?[['ext','Extrato Claro']]:[]);
 function render(){drawBar();document.getElementById('view').innerHTML=VIEWS[S.view]()}
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-l]');if(!b)return;
+  if(b.dataset.xs!==undefined){xClick(b);return}
   if(b.closest('#sSrc')){if(b.disabled)return;S.src=b.dataset.s;S.ind=SRC[S.src].def;S.m=LAST[S.src].m}
   else if(b.closest('#sInd')||b.classList.contains('mini')){S.ind=b.dataset.i}
   else if(b.closest('#tabs')){S.view=b.dataset.v}
+  else if(b.closest('#opLens')){S.op=b.dataset.o}
   else if(b.closest('#sHm')){if(b.disabled)return;S.hm=b.dataset.h}
   else if(b.dataset.l&&b.dataset.l!==undefined&&!b.closest('#fbar')){S.loja=b.dataset.l}
   else return;render();window.scrollTo&&0});
-document.addEventListener('change',e=>{if(e.target.id==='sLoja'){S.loja=e.target.value}else if(e.target.id==='sM'){S.m=e.target.value}else return;render()});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.xs!==undefined){xChange(e.target);return}if(e.target.id==='sLoja'){S.loja=e.target.value}else if(e.target.id==='sM'){S.m=e.target.value}else return;render()});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.xs==='q')xChange(e.target)});
 window.addEventListener('resize',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(render,150)});
-if(!SRCS.length){document.getElementById('view').innerHTML='<div class="empty">Ainda não há dados. Carregue a base do Ritmo Comercial em <b>Importar dados</b>.</div>'}else render();
+if(!SRCS.length&&!hasE){document.getElementById('view').innerHTML='<div class="empty">Ainda não há dados. Carregue a base do Ritmo Comercial em <b>Importar dados</b>.</div>'}else render();
 })();
 </script>
 

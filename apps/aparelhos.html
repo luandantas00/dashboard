@@ -372,7 +372,7 @@ details.fd>.fdb{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
     </div>
     <div class="kpis" id="kpis" hidden></div>
   </header>
-  <nav class="abas" id="abas" aria-label="Seções de aparelho e chip"><button data-a="geral" aria-pressed="true">Visão geral</button><button data-a="ind" aria-pressed="false">Por indicador</button><button data-a="abast" aria-pressed="false">Estoque e abastecimento</button></nav>
+  <nav class="abas" id="abas" data-sub-nav aria-label="Seções de aparelho e chip"><button data-a="geral" aria-pressed="true">Visão geral</button><button data-a="ind" aria-pressed="false">Por indicador</button><button data-a="abast" aria-pressed="false">Estoque e abastecimento</button></nav>
 
   <section class="q" data-aba="geral" id="upSec" aria-labelledby="h-up" hidden>
     <div class="qhead">
@@ -521,7 +521,7 @@ details.fd>.fdb{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
         <label>Cobertura-alvo <input type="number" id="parAlvo" min="3" max="90" step="1" inputmode="numeric"> dias úteis</label>
         <label>Oferta agressiva vende <input type="number" id="parUp" min="0" max="300" step="5" inputmode="numeric"> % a mais</label>
       </div>
-      <div class="stb" id="modSubTabs" role="tablist" aria-label="Visões de estoque">
+      <div class="stb" id="modSubTabs" data-sub-nav data-sub-filho data-sub-antes="#abas button[data-a=abast]" role="tablist" aria-label="Visões de estoque">
         <button data-p="visao">Por modelo</button><button data-p="giro">Giro e cobertura</button><button data-p="ped">Pedido sugerido</button><button data-p="ofx">Oferta x estoque</button><button data-p="cap">Capital parado</button>
       </div>
 
@@ -1608,14 +1608,14 @@ const iNode=document.getElementById('indBody');
 function indAgg(fn){const a=IND_G.map(()=>({q:0,v:0}));IR.forEach(r=>{if(IS.l>=0&&r.l!==IS.l)return;if(!fn(r))return;a[r.g].q++;a[r.g].v+=r.v;});return a;}
 /* ---------- comissão + comissão res (só dono/admin: o painel só recebe __REC para eles) ---------- */
 const REC=window.__REC||null;const pf0=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:0})+'%';
-const GRP_N=['BL','Controle total','Conta e serviços','UP de aparelho','Outros'],GRP_C=['#3987e5','#e8663a','#199e70','#8b6cd9','#8a8d93'];
-const GRP_M={'Instalação Vírtua':0,'Ativação Internet':0,'Instalação Pacote':0,'Instalação Fone':0,'Fone Fixo':0,'Instalação TV':0,'Instalação TV - BOX Ponto Opcional':0,'Migração de Tecnologia':0,'Troca de Plano Residencial':0,'Ativação Controle':1,'Migração Pré - Controle':1,'Ativação Pós':2,'Ativação Dependente':2,'Ativação Dependente Base':2,'Ativação Dependente Grátis':2,'Migração Pré - Pós':2,'Serviços Gerais':2,'Troca de Aparelho':3,'Upgrade de Plano':3};
+const GRP_N=['BL','Controle total','Conta','Serviços','UP de aparelho','Outros'],GRP_C=['#3987e5','#e8663a','#199e70','#c27ad6','#8b6cd9','#8a8d93'];
+const GRP_M={'Instalação Vírtua':0,'Ativação Internet':0,'Instalação Pacote':0,'Instalação Fone':0,'Fone Fixo':0,'Instalação TV':0,'Instalação TV - BOX Ponto Opcional':0,'Migração de Tecnologia':0,'Troca de Plano Residencial':0,'Ativação Controle':1,'Migração Pré - Controle':1,'Ativação Pós':2,'Ativação Dependente':2,'Ativação Dependente Base':2,'Ativação Dependente Grátis':2,'Migração Pré - Pós':2,'Serviços Gerais':3,'Troca de Aparelho':4,'Upgrade de Plano':4};
 function comHtml(){
   if(!REC)return '';
   const all=IS.ms.size===0,lname=IS.l>=0?norm(AI.lojas[IS.l]):null;
   const lok=REC.L.map(n=>lname==null||norm(n)===lname);
   const G=GRP_N.map(()=>({c:0,r:0,n:0,t:{}}));
-  REC.R.forEach(x=>{if(!lok[x[2]])return;const m=REC.M[x[0]];if(!all&&!IS.ms.has(m))return;const tn=REC.T[x[4]],g=GRP_M[tn]!==undefined?GRP_M[tn]:4,o=G[g];o.c+=x[6];o.r+=x[7];o.n++;const t=o.t[tn]||(o.t[tn]={c:0,r:0,n:0});t.c+=x[6];t.r+=x[7];t.n++;});
+  REC.R.forEach(x=>{if(!lok[x[2]])return;const m=REC.M[x[0]];if(!all&&!IS.ms.has(m))return;const tn=REC.T[x[4]],g=GRP_M[tn]!==undefined?GRP_M[tn]:5,o=G[g];o.c+=x[6];o.r+=x[7];o.n++;const t=o.t[tn]||(o.t[tn]={c:0,r:0,n:0});t.c+=x[6];t.r+=x[7];t.n++;});
   const T=G.reduce((a,o)=>({c:a.c+o.c,r:a.r+o.r,n:a.n+o.n}),{c:0,r:0,n:0}),tt=T.c+T.r;
   if(!tt)return '<div><h3>Comissão e comissão res</h3><div class="sub">Sem dados de receita para o filtro escolhido.</div></div>';
   const cards='<div class="cgrid">'+G.map((o,k)=>({o,k,v:o.c+o.r})).filter(z=>z.v).sort((a,b)=>b.v-a.v).map(z=>'<div class="cg" style="--c:'+GRP_C[z.k]+'"><div class="l">'+GRP_N[z.k]+'</div><div class="v">'+cf.format(z.v)+'</div><div class="s">'+pf0(z.v/tt)+' do total · '+nf.format(z.o.n)+' vendas · média '+cf.format(z.v/z.o.n)+'</div><div class="sb"><i style="width:'+(z.o.c/z.v*100)+'%;background:'+GRP_C[z.k]+'"></i><i style="width:'+(z.o.r/z.v*100)+'%;background:'+GRP_C[z.k]+';opacity:.4"></i></div><div class="s">Comissão '+cf.format(z.o.c)+' · Res '+cf.format(z.o.r)+'</div></div>').join('')+'</div>';
