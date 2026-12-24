@@ -556,14 +556,47 @@ function dataXls(v){
   if(v instanceof Date){var d=new Date(v.getTime()+12*3600*1000);return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2)}
   if(typeof v==='number'){var o=XLSX.SSF.parse_date_code(v);return o?o.y+'-'+('0'+o.m).slice(-2)+'-'+('0'+o.d).slice(-2):''}
   return M.isoDe(v)}
+/* extrato de comissão em Excel -> texto CSV (mesmo formato do arquivo da Claro: ';' e vírgula decimal; franquia com ponto).
+   `m` = matriz (1ª linha = cabeçalho). Devolve null se não for extrato de comissão. Datas em número de série viram AAAA-MM-DD. */
+function extratoXlsxParaCsvV(m, SSF) {
+  const nz = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  if (!m || !m.length) return null;
+  const H = (m[0] || []).map(nz); if (H.indexOf('VALIDO_COMISSAO') < 0 || H.indexOf('VALOR_COMISSAO') < 0) return null;
+  const pt = h => /^VALOR_|^FRANQUIA_/.test(h) && !/^VALOR_FRANQUIA$|^FRANQUIA_ANTERIOR$/.test(h);   // decimais com vírgula (franquia fica com ponto)
+  const dt = h => /^DATA_|^DAT_/.test(h);
+  const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const f2 = n => String(Math.round(n * 1e6) / 1e6);
+  const linhas = [(m[0] || []).map(esc).join(';')];
+  for (let i = 1; i < m.length; i++) {
+    const r = m[i]; if (!r || !r.some(c => c != null && c !== '')) continue;
+    linhas.push(H.map((h, j) => { let v = r[j]; if (v == null) return esc('');
+      if (typeof v === 'number') { if (dt(h) && SSF) { const o = SSF.parse_date_code(v); v = o ? o.y + '-' + ('0' + o.m).slice(-2) + '-' + ('0' + o.d).slice(-2) : ''; } else v = f2(v); }
+      v = String(v); if (pt(h) && /^-?\d+(\.\d+)?$/.test(v)) v = v.replace('.', ',');
+      else if (typeof r[j] === 'number' && pt(h)) v = v.replace('.', ',');
+      return esc(v); }).join(';'));
+  }
+  return linhas.join('\n');
+}
 async function enviar(files,el){
+  /* registro condensado: resumo no topo (erros e avisos à vista) e lista completa recolhida, para 25 arquivos não empurrarem o conteúdo da página */
+  var LOG=[];
+  function reg(_el,t,c){LOG.push([t,c||'']);
+    var ok=LOG.filter(function(x){return x[1]==='ok'}).length,av=LOG.filter(function(x){return x[1]==='av'}).length,er=LOG.filter(function(x){return x[1]==='er'}).length;
+    var h='<div class="msg '+(er?'er':av?'av':'ok')+'"><b>'+LOG.length+' registro(s)</b>: '+ok+' gravado(s)'+(av?' · '+av+' aviso(s)':'')+(er?' · '+er+' com erro':'')+'</div>';
+    h+=LOG.filter(function(x){return x[1]==='er'||x[1]==='av'}).map(function(x){return '<div class="msg '+x[1]+'">'+x[0]+'</div>'}).join('');
+    h+='<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Ver a lista completa</summary>'+LOG.map(function(x){return '<div class="msg '+x[1]+'">'+x[0]+'</div>'}).join('')+'</details>';
+    el.innerHTML=h}
   var modo=($('#modoCC')||{}).value||'subst';
   for(var f of files){
     try{
       var buf=await f.arrayBuffer(),h=await sha(buf);
-      if(ST.idx.hashes[h]){msg(el,'<b>'+esc(f.name)+'</b>: este arquivo já foi enviado em '+esc(ST.idx.hashes[h].em)+' ('+esc(ST.idx.hashes[h].tipo)+'). Nada foi alterado.','av');continue}
+      if(ST.idx.hashes[h]){reg(el,'<b>'+esc(f.name)+'</b>: este arquivo já foi enviado em '+esc(ST.idx.hashes[h].em)+' ('+esc(ST.idx.hashes[h].tipo)+'). Nada foi alterado.','av');continue}
       var ext=(f.name.split('.').pop()||'').toLowerCase(),tipo,info;
-      if(ext==='xlsx'||ext==='xls'||ext==='xlsm'){
+      var txtX=null;
+      if(ext==='xlsx'||ext==='xls'||ext==='xlsm'){   /* extrato de comissão em Excel: converte para o texto do CSV da Claro e segue o mesmo caminho do .csv */
+        var wbE=XLSX.read(buf,{type:'array'});
+        for(var snE of wbE.SheetNames){txtX=extratoXlsxParaCsvV(XLSX.utils.sheet_to_json(wbE.Sheets[snE],{header:1,raw:true,defval:null,blankrows:false}),XLSX.SSF);if(txtX)break}}
+      if(!txtX&&(ext==='xlsx'||ext==='xls'||ext==='xlsm')){
         var wb=XLSX.read(buf,{type:'array',cellDates:true}),mat=null;
         for(var sn of wb.SheetNames){var m=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null,blankrows:false});if(m.length>1&&m[0]&&M.temCabecalhoCC(m[0])){mat=m;break}}
         if(!mat)throw new Error('Não achei uma aba com as colunas "Tipo de Ativação", "Comissão" e "NTC". Este arquivo é o Controle Celular?');
@@ -576,9 +609,9 @@ async function enviar(files,el){
           await P.validadorSalvar('validador-cc:'+ym,{rows:fin.map(cc2a),n:fin.length});ST.cacheCC[ym]=fin}
         tipo='Controle Celular';info=linhas.length+' linhas em '+ms.length+' mês(es): '+ms.map(nomeMes).join(', ');
         var arred=linhas.filter(function(r){return M.imeiArredondado(r.imei)&&r.prod}).length;
-        if(arred)msg(el,'Aviso: '+arred+' IMEI(s) parecem arredondados (perda de dígitos no Excel). Exporte o Controle Celular com a coluna IMEI como texto para o cruzamento com o rebate ficar exato.','av');
+        if(arred)reg(el,'Aviso: '+arred+' IMEI(s) parecem arredondados (perda de dígitos no Excel). Exporte o Controle Celular com a coluna IMEI como texto para o cruzamento com o rebate ficar exato.','av');
       }else{
-        var txt=decodeTxt(buf),head=(txt.split('\n')[0]||'').toUpperCase(),res,pfx,store;
+        var txt=txtX||decodeTxt(buf),head=(txt.split('\n')[0]||'').toUpperCase(),res,pfx,store;
         if(head.indexOf('VALOR_REBATE')>=0){res=M.lerExtratoRebate(txt,'');pfx='validador-reb:';tipo='Extrato de rebate'}
         else if(head.indexOf('VALIDO_COMISSAO')>=0){res=M.lerExtratoComissao(txt,'');pfx='validador-ext:';tipo='Extrato de comissão'}
         else throw new Error('Não reconheci este CSV. Envie o extrato de comissão (detalhado) ou o extrato de rebate.');
@@ -589,25 +622,26 @@ async function enviar(files,el){
           var tot=cur.concat(add);await P.validadorSalvar(pfx+ym2,{rows:tot,n:tot.length});
           if(tipo==='Extrato de rebate')ST.cacheReb[ym2]=tot;else ST.cacheExt[ym2]=tot}
         info=res.log.linhas+' linhas, soma '+brl(res.log.soma)+', referência '+refs.map(function(r){return nomeMes(refYm(r))}).join(', ');
-        if(tipo==='Extrato de comissão'){if(res.log.franqAlta)msg(el,'Aviso: '+res.log.franqAlta+' linha(s) com franquia acima de R$ 1.000 (possível erro de separador decimal).','av');
+        if(tipo==='Extrato de comissão'){if(res.log.franqAlta)reg(el,'Aviso: '+res.log.franqAlta+' linha(s) com franquia acima de R$ 1.000 (possível erro de separador decimal).','av');
           if(res.log.pctFormula!==null)info+='. Conferência de leitura: '+res.log.pctFormula+'% das linhas pagas batem com franquia × fator'}
       }
       ST.idx.hashes[h]={nome:f.name,tipo:tipo,em:HOJE,linhas:0};
       await P.validadorSalvar('validador-idx',ST.idx);
-      msg(el,'<b>'+esc(f.name)+'</b> ('+tipo+'): '+esc(info)+'. Gravado.','ok');
-    }catch(e){msg(el,'<b>'+esc(f.name)+'</b>: '+esc(e.message||e),'er')}}
+      reg(el,'<b>'+esc(f.name)+'</b> ('+tipo+'): '+esc(info)+'. Gravado.','ok');
+    }catch(e){reg(el,'<b>'+esc(f.name)+'</b>: '+esc(e.message||e),'er')}}
   await listar();montarComp();var g=$('#guard');if(g){g.innerHTML='Já guardado — Controle Celular: '+(ST.meses.cc.map(nomeMes).join(', ')||'nenhum')+' · Extrato de comissão (mês de referência): '+(ST.meses.ext.map(nomeMes).join(', ')||'nenhum')+' · Rebate: '+(ST.meses.reb.map(nomeMes).join(', ')||'nenhum')}render()}
 
 /* ---------- telas ---------- */
 function montarEnv(){
   var el=$('#env');
-  el.innerHTML='<section><div class="card"><div class="sh"><h2>Enviar arquivos</h2><span class="hint">Pode enviar vários de uma vez. Cada arquivo só entra uma vez.</span></div>'+
+  el.innerHTML='<section><div class="card"><div class="sh"><h2>Enviar arquivos</h2><span class="hint">Pode enviar vários de uma vez. Cada arquivo só entra uma vez.</span><button class="b" id="envFecha" type="button" style="margin-left:auto">Fechar</button></div>'+
    '<div class="drop" id="drop">Clique ou arraste aqui: <b>Controle Celular (.xlsx)</b>, <b>extrato de comissão (.csv)</b>, <b>extrato de rebate (.csv)</b><input type="file" id="fil" multiple accept=".xlsx,.xls,.xlsm,.csv" hidden></div>'+
    '<div class="row"><span class="fl">Controle Celular</span><select id="modoCC"><option value="subst">Substituir os meses que vêm no arquivo</option><option value="incr">Somar ao que já existe (sem repetir linha igual)</option></select></div>'+
    '<div class="hint">CPF, e-mail e ICCID nunca são lidos nem gravados. Os extratos CSV não ficam guardados inteiros: só as linhas necessárias, em formato compacto, por mês.</div><div id="envLog"></div>'+
    '<div class="hint" id="guard" style="margin-top:8px">Já guardado — Controle Celular: '+(ST.meses.cc.map(nomeMes).join(', ')||'nenhum')+' · Extrato de comissão (mês de referência): '+(ST.meses.ext.map(nomeMes).join(', ')||'nenhum')+' · Rebate: '+(ST.meses.reb.map(nomeMes).join(', ')||'nenhum')+'</div></div></section>';
   var d=$('#drop'),f=$('#fil');d.onclick=function(){f.click()};
   d.ondragover=function(e){e.preventDefault();d.classList.add('on')};d.ondragleave=function(){d.classList.remove('on')};
+  $('#envFecha').onclick=function(){$('#env').hidden=true};
   d.ondrop=function(e){e.preventDefault();d.classList.remove('on');enviar(Array.from(e.dataTransfer.files),$('#envLog'))};
   f.onchange=function(){enviar(Array.from(f.files),$('#envLog'));f.value=''}}
 function montarCfg(){
